@@ -73,8 +73,18 @@ export function Header() {
             </Link>
           ))}
         </nav>
-        <div className="desktop-header-cta">
-          <Button to="/contact">Get a Quote</Button>
+        <div className="desktop-header-actions">
+          <a
+            href={`tel:${COMPANY.phone.replace(/[^\d+]/g, "")}`}
+            className="desktop-header-call"
+            aria-label={`Call ${COMPANY.name} at ${COMPANY.phone}`}
+          >
+            <PhoneCall aria-hidden="true" />
+            <span>{COMPANY.phone}</span>
+          </a>
+          <div className="desktop-header-cta">
+            <Button to="/contact">Get a Quote</Button>
+          </div>
         </div>
         <Link to="/" className="desktop-header-notch" aria-label="Grandeur Constructions home" onClick={() => setOpen(false)}>
           <img src="/media/grandeur-logo.png" alt="Grandeur Constructions" />

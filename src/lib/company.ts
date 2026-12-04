@@ -12,6 +12,14 @@ export const COMPANY = {
   years: 10,
 } as const;
 
+export const PUBLIC_SERVICE_SLUGS = new Set([
+  "residential-construction",
+  "commercial-construction",
+  "interior-design",
+  "turnkey-construction",
+  "renovation",
+]);
+
 export const PROJECT_CATEGORIES = [
   ["residential", "Residential"],
   ["commercial", "Commercial"],

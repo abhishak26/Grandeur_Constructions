@@ -1,18 +1,25 @@
 import { Link } from "@tanstack/react-router";
 import * as Accordion from "@radix-ui/react-accordion";
-import { ArrowUpRight, ChevronDown, X } from "lucide-react";
-import { useEffect, useState } from "react";
+import {
+  ArrowUpRight,
+  ChevronDown,
+  Mail,
+  MapPin,
+  Phone,
+} from "lucide-react";
+import { useEffect, useRef, useState } from "react";
 import { useReducedMotion } from "framer-motion";
-import { Button, EmptyState, Highlight, Reveal, SectionLabel } from "@/components/site/bits";
+import { Button, EmptyState, Highlight } from "@/components/site/bits";
 import { EnquiryForm } from "@/components/site/forms";
-import { COMPANY, categoryLabel, statusLabel } from "@/lib/company";
+import { MapEmbed } from "@/components/site/map-embed";
+import { COMPANY } from "@/lib/company";
 import { phoneDigits, track } from "@/lib/format";
+import { getGoogleMapsSearchUrl } from "@/lib/maps";
 import type { getHome } from "@/lib/public.functions";
 
 type HomeData = Awaited<ReturnType<typeof getHome>>;
-type Project = HomeData["featured"][number];
 
-function LeadCaptureModal({ projectTypes }: { projectTypes: string[] }) {
+function LeadCaptureModal() {
   const [open, setOpen] = useState(false);
 
   useEffect(() => {
@@ -59,7 +66,7 @@ function LeadCaptureModal({ projectTypes }: { projectTypes: string[] }) {
             <p id="lead-modal-title">Get a free quote !!</p>
           </div>
           <div className="lead-modal-form-body">
-            <EnquiryForm projectTypes={projectTypes} compact />
+            <EnquiryForm compact />
           </div>
         </div>
         <aside className="lead-modal-brand">
@@ -100,12 +107,6 @@ function HeroMedia({
     EXTRA_HERO_SLIDES,
   );
 
-  useEffect(() => {
-    if (reduce || frames.length < 2) return;
-    const timer = window.setInterval(() => onIndexChange((current) => (current + 1) % frames.length), 6800);
-    return () => window.clearInterval(timer);
-  }, [frames.length, onIndexChange, reduce]);
-
   return (
     <div className="absolute inset-0 overflow-hidden bg-secondary">
       {frames.map((slide, slideIndex) => (
@@ -113,10 +114,16 @@ function HeroMedia({
           key={slide.imageUrl + slideIndex}
           src={slide.imageUrl}
           alt={slide.alt ?? ""}
-          className={`pointer-events-none absolute inset-0 h-full w-full object-cover brightness-105 transition-opacity duration-700 ${
-            slideIndex === index ? "opacity-100" : "opacity-0"
+          className={`hero-slide-image pointer-events-none absolute inset-0 h-full w-full object-cover brightness-105 ${
+            slideIndex === index ? (reduce ? "hero-slide-image-static-active" : "hero-slide-image-active") : ""
           }`}
           fetchPriority={slideIndex === 0 ? "high" : "auto"}
+          onAnimationEnd={(event) => {
+            if (reduce || event.animationName !== "hero-ken-burns") return;
+            onIndexChange((current) =>
+              current === slideIndex ? (current + 1) % frames.length : current,
+            );
+          }}
         />
       ))}
       <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-secondary/80 via-secondary/35 to-secondary/10" />
@@ -129,7 +136,9 @@ function HeroMedia({
               type="button"
               aria-label={`Show photograph ${slideIndex + 1}`}
               aria-current={slideIndex === index}
-              className={`h-2.5 w-8 rounded-full ${slideIndex === index ? "bg-primary" : "bg-background/70"}`}
+              className={`h-2.5 w-8 rounded-full transition-colors duration-300 ease-in-out ${
+                slideIndex === index ? "bg-primary" : "bg-background/70"
+              }`}
               onClick={() => onIndexChange(slideIndex)}
             />
           ))}
@@ -181,19 +190,29 @@ function PartnerLogoMarquee() {
   const rows = [PARTNER_LOGOS, [...PARTNER_LOGOS].reverse()] as const;
   return (
     <section className="partner-marquee" aria-label="Trusted material and design partners">
-      <div className="mx-auto max-w-7xl px-5 pt-16 text-center md:px-8">
-        <p className="partner-marquee-kicker">Trusted &amp; quality</p>
-        <h2 className="partner-marquee-title">Partnership</h2>
-        <p className="mx-auto mt-4 max-w-xl text-sm leading-relaxed text-ink-soft">
-          We work with dependable materials and specialist brands to bring lasting quality to every space.
-        </p>
+      <div className="mx-auto max-w-7xl px-5 pt-10 text-center md:px-8">
+        <h2 className="partner-marquee-title">Our partners</h2>
       </div>
-      <div className="partner-marquee-window mt-10">
+      <div className="partner-marquee-window mt-6">
         {rows.map((row, rowIndex) => (
           <div className={`partner-marquee-track ${rowIndex === 1 ? "partner-marquee-track-reverse" : ""}`} key={rowIndex}>
             {[...row, ...row].map((logo, index) => (
-              <div className="partner-logo-tile" key={`${rowIndex}-${logo.name}-${index}`} aria-hidden={index >= row.length}>
-                <img src={logo.src} alt={index >= row.length ? "" : logo.name} loading="lazy" />
+              <div
+                className="partner-logo-tile"
+                key={`${rowIndex}-${logo.name}-${index}`}
+                aria-hidden={index >= row.length}
+              >
+                <span className="partner-logo-fallback" hidden aria-hidden="true">{logo.name}</span>
+                <img
+                  src={logo.src}
+                  alt={index >= row.length ? "" : logo.name}
+                  loading="lazy"
+                  onError={(event) => {
+                    event.currentTarget.hidden = true;
+                    const fallback = event.currentTarget.previousElementSibling;
+                    if (fallback instanceof HTMLElement) fallback.hidden = false;
+                  }}
+                />
               </div>
             ))}
           </div>
@@ -204,123 +223,183 @@ function PartnerLogoMarquee() {
 }
 
 const COMPLETED_PROJECT_IMAGES = [
-  { src: "https://picsum.photos/id/1018/1200/900", alt: "Completed contemporary home surrounded by greenery" },
-  { src: "https://picsum.photos/id/1033/1200/900", alt: "Completed timber-clad residence in a wooded setting" },
-  { src: "https://picsum.photos/id/1040/1200/900", alt: "Completed architectural exterior with a clean modern facade" },
-  { src: "https://picsum.photos/id/1050/1200/900", alt: "Completed home overlooking a calm natural landscape" },
-  { src: "https://picsum.photos/id/1067/1200/900", alt: "Completed residence with warm wood and stone details" },
-  { src: "https://picsum.photos/id/1073/1200/900", alt: "Completed project with a light-filled architectural interior" },
-  { src: "https://picsum.photos/id/1080/1200/900", alt: "Completed modern home beside a quiet forest" },
-  { src: "https://picsum.photos/id/1084/1200/900", alt: "Completed architectural project with a bold geometric form" },
+  { src: "/media/completed-site-2.webp", alt: "Carved wooden entrance door in a completed home." },
+  { src: "/media/completed-site-3.webp", alt: "Interior staircase with glass railing and dining area." },
+  { src: "/media/completed-site-5.webp", alt: "Living room with a marble media wall and wood accents." },
+  { src: "/media/completed-site-11.webp", alt: "Bright residential interior with glass-fronted display cabinets." },
+  { src: "/media/completed-site-12.webp", alt: "Kitchen with pink cabinetry and open drawers." },
+  { src: "/media/completed-site-14.webp", alt: "Living area with display cabinetry and a feature wall." },
+  { src: "/media/completed-site-17.webp", alt: "Living room with a marble feature wall and wood paneling." },
+  { src: "/media/completed-site-18.webp", alt: "Residential interior with custom cabinetry and warm lighting." },
 ] as const;
 
-function ProjectCard({ project, onOpen }: { project: Project; onOpen: (project: Project) => void }) {
-  const image = project.images[0];
+const OUR_PROJECTS = [
+  {
+    src: "/media/our-project-pergola.webp",
+    alt: "Simple pergola project.",
+  },
+  {
+    src: "/media/our-project-lalitha.webp",
+    alt: "Residential project at Vinyagapuram for Lalitha Udhyaumar.",
+  },
+  {
+    src: "/media/our-project-dharani.webp",
+    alt: "Dharani Balan's house.",
+  },
+  {
+    src: "/media/our-project-swetha.webp",
+    alt: "Mrs. Swetha Hemnath's G+2 residential building.",
+  },
+] as const;
+
+type ProcessVisual = { src: string; alt: string };
+
+const PROCESS_STEP_VISUALS = [
+  { src: "/media/hero-home.jpg", alt: "A contemporary home set among mature trees." },
+  { src: "/media/design.jpg", alt: "An architect reviewing a drawing with a ruler." },
+  { src: "/media/facade.jpg", alt: "A considered modern building facade." },
+  { src: "/media/completed-project-02.webp", alt: "A residential design prepared for review." },
+  { src: "/media/site.jpg", alt: "A construction team working on a building site." },
+  { src: "/media/completed-site-17.webp", alt: "A finished living room with custom cabinetry and warm lighting." },
+] satisfies readonly ProcessVisual[];
+
+function ProcessScrollSection({
+  steps,
+  constructionImage,
+}: {
+  steps: HomeData["steps"];
+  constructionImage?: ProcessVisual;
+}) {
+  const sectionRef = useRef<HTMLElement>(null);
+  const pinRef = useRef<HTMLDivElement>(null);
+  const viewportRef = useRef<HTMLDivElement>(null);
+  const trackRef = useRef<HTMLDivElement>(null);
+  const prefersReducedMotion = useReducedMotion();
+
+  useEffect(() => {
+    const section = sectionRef.current;
+    const pin = pinRef.current;
+    const viewport = viewportRef.current;
+    const track = trackRef.current;
+    if (!section || !pin || !viewport || !track) return;
+
+    let horizontalDistance = 0;
+    let animationFrame = 0;
+
+    const updatePosition = () => {
+      animationFrame = 0;
+      const verticalDistance = Math.max(0, section.offsetHeight - pin.offsetHeight);
+      const sectionTop = section.getBoundingClientRect().top + window.scrollY;
+      const progress = verticalDistance
+        ? Math.min(1, Math.max(0, (window.scrollY - sectionTop) / verticalDistance))
+        : 0;
+      track.style.transform = `translate3d(${-horizontalDistance * progress}px, 0, 0)`;
+    };
+
+    const measure = () => {
+      if (prefersReducedMotion) {
+        section.style.height = `${pin.offsetHeight}px`;
+        viewport.style.overflowX = "auto";
+        track.style.transform = "none";
+        return;
+      }
+
+      viewport.style.overflowX = "hidden";
+      horizontalDistance = Math.max(0, track.scrollWidth - viewport.clientWidth);
+      section.style.height = `${pin.offsetHeight + horizontalDistance}px`;
+      updatePosition();
+    };
+
+    const onScroll = () => {
+      if (animationFrame) return;
+      animationFrame = window.requestAnimationFrame(updatePosition);
+    };
+
+    const observer = new ResizeObserver(measure);
+    observer.observe(pin);
+    observer.observe(viewport);
+    observer.observe(track);
+    window.addEventListener("resize", measure, { passive: true });
+    window.addEventListener("scroll", onScroll, { passive: true });
+    measure();
+
+    return () => {
+      observer.disconnect();
+      window.removeEventListener("resize", measure);
+      window.removeEventListener("scroll", onScroll);
+      if (animationFrame) window.cancelAnimationFrame(animationFrame);
+    };
+  }, [prefersReducedMotion, steps.length]);
 
   return (
-    <article className="group flex h-full flex-col overflow-hidden rounded-3xl bg-surface text-left">
-      <div className="aspect-[16/10] overflow-hidden bg-muted">
-        <button type="button" onClick={() => onOpen(project)} className="block h-full w-full">
-          {image ? (
-            <img
-              src={image.url}
-              alt={image.alt ?? `${project.name} project photograph`}
-              className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
-              loading="lazy"
-            />
-          ) : (
-            <div className="grid h-full place-items-center text-sm text-ink-soft">No photograph yet</div>
-          )}
-        </button>
-      </div>
-      <div className="flex flex-1 flex-col p-5">
-        <p className="text-xs font-semibold tracking-widest text-ink-soft uppercase">
-          {categoryLabel(project.category)} · {statusLabel(project.status)}
-        </p>
-        <button type="button" onClick={() => onOpen(project)} className="mt-2 text-left">
-          <h3 className="font-display text-2xl text-secondary">{project.name}</h3>
-          {project.location ? <p className="mt-1 text-sm text-ink-soft">{project.location}</p> : null}
-        </button>
-        <div className="mt-auto pt-5">
-          <span className="text-xs text-ink-soft">Project detail</span>
+    <section ref={sectionRef} className="process-scroll-section" aria-labelledby="process-title">
+      <div ref={pinRef} className="process-scroll-pin">
+        <div className="process-scroll-layout">
+          <div
+            ref={viewportRef}
+            className="process-scroll-viewport"
+            role="region"
+            aria-label="Our process steps"
+            tabIndex={0}
+          >
+            <div ref={trackRef} className="process-scroll-track">
+              <div className="process-scroll-intro">
+                <h2 id="process-title" className="process-scroll-heading font-display font-bold text-secondary">
+                  Our process
+                </h2>
+                <p className="process-scroll-subtitle">Six steps, from first visit to handover.</p>
+              </div>
+              <ol className="process-scroll-list">
+                {steps.map((step, index) => {
+                  const visual = index === 4 && constructionImage
+                    ? constructionImage
+                    : PROCESS_STEP_VISUALS[index % PROCESS_STEP_VISUALS.length];
+
+                  return (
+                    <li
+                      className={`process-step-card process-step-card-${(index % PROCESS_STEP_VISUALS.length) + 1}`}
+                      key={step.title}
+                    >
+                      <figure className="process-step-visual">
+                        <img
+                          src={visual.src}
+                          alt={visual.alt}
+                          loading={index < 2 ? "eager" : "lazy"}
+                          decoding="async"
+                        />
+                      </figure>
+                      <div className="process-step-copy">
+                        <span className="process-step-number" aria-hidden="true">
+                          {String(step.number).padStart(2, "0")}
+                        </span>
+                        <div className="process-step-text">
+                          <h3 className="process-step-title">{step.title}</h3>
+                          <p className="process-step-description">{step.body}</p>
+                        </div>
+                      </div>
+                    </li>
+                  );
+                })}
+              </ol>
+            </div>
+          </div>
         </div>
       </div>
-    </article>
-  );
-}
-
-const PROJECT_DETAILS: Record<string, { scope: string; area: string; status: string }> = {
-  "adyar-courtyard-home": {
-    scope: "Turnkey residential construction with courtyard planning, structural coordination and interiors.",
-    area: "2,850 sq. ft.",
-    status: "Completed · November 2024",
-  },
-  "anna-nagar-workplace": {
-    scope: "Commercial fit-out including reception, workstations, meeting rooms and services coordination.",
-    area: "4,200 sq. ft.",
-    status: "Completed · March 2025",
-  },
-  "perambur-family-residence": {
-    scope: "New family home with reinforced concrete structure, masonry, services and finish coordination.",
-    area: "2,100 sq. ft.",
-    status: "Foundation & slab casting complete · 68%",
-  },
-  "ecr-weekend-retreat": {
-    scope: "Architectural design for a shaded coastal retreat with indoor-outdoor living and low-maintenance finishes.",
-    area: "1,650 sq. ft. proposed",
-    status: "Design development · 35%",
-  },
-};
-
-function ProjectDetailModal({ project, onClose }: { project: Project; onClose: () => void }) {
-  const details = PROJECT_DETAILS[project.slug] ?? {
-    scope: project.description,
-    area: "Details to be confirmed",
-    status: statusLabel(project.status),
-  };
-  return (
-    <div className="fixed inset-0 z-50 grid place-items-center bg-secondary/70 p-5" role="presentation" onClick={onClose}>
-      <article
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="project-dialog-title"
-        className="project-detail-modal w-full max-w-2xl rounded-3xl bg-background p-6 shadow-2xl md:p-8"
-        onClick={(event) => event.stopPropagation()}
-      >
-        <div className="flex items-start justify-between gap-6">
-          <div>
-            <p className="text-xs font-semibold tracking-widest text-ink-soft uppercase">
-              {categoryLabel(project.category)} · {project.location}
-            </p>
-            <h2 id="project-dialog-title" className="mt-2 font-display text-3xl text-secondary">{project.name}</h2>
-          </div>
-          <button type="button" aria-label="Close project details" className="grid size-11 shrink-0 place-items-center rounded-full border border-line" onClick={onClose}>
-            <X className="size-5" />
-          </button>
-        </div>
-        <img src={project.images[0]?.url} alt={project.images[0]?.alt ?? `${project.name} project`} className="mt-6 aspect-[16/9] w-full rounded-2xl object-cover" />
-        <dl className="mt-6 grid gap-4 sm:grid-cols-3">
-          <div><dt className="text-xs font-semibold tracking-widest text-ink-soft uppercase">Scope</dt><dd className="mt-2 text-sm leading-relaxed text-secondary">{details.scope}</dd></div>
-          <div><dt className="text-xs font-semibold tracking-widest text-ink-soft uppercase">Built-up area</dt><dd className="mt-2 text-sm text-secondary">{details.area}</dd></div>
-          <div><dt className="text-xs font-semibold tracking-widest text-ink-soft uppercase">Current status</dt><dd className="mt-2 text-sm text-secondary">{details.status}</dd></div>
-        </dl>
-        {project.slug === "perambur-family-residence" ? (
-          <div className="mt-7 rounded-2xl bg-surface p-5">
-            <div className="flex items-center justify-between text-sm font-semibold text-secondary"><span>Build progress</span><span>68%</span></div>
-            <div className="mt-3 h-2 overflow-hidden rounded-full bg-line"><div className="h-full w-[68%] rounded-full bg-primary" /></div>
-            <div className="mt-4 grid grid-cols-2 gap-3 text-xs text-ink-soft"><span>✓ Structure</span><span>✓ Masonry</span><span>○ Finishing</span><span>○ MEP</span></div>
-          </div>
-        ) : null}
-      </article>
-    </div>
+    </section>
   );
 }
 
 export function HomeView({ data }: { data: HomeData }) {
   const { settings, home, services } = data;
-  const projectTypes = services.map((service) => service.title);
-  const [selectedProject, setSelectedProject] = useState<Project | null>(null);
+  const directionsUrl = getGoogleMapsSearchUrl(settings.address);
+  const ongoingProjects = data.ongoing.flatMap((project) => {
+    const image = project.images[0];
+    return image?.url ? [{ project, image }] : [];
+  });
+  const constructionImage = ongoingProjects[0]?.image;
   const [heroSlideIndex, setHeroSlideIndex] = useState(0);
+  const [activeServiceIndex, setActiveServiceIndex] = useState(0);
+  const [hoveredServiceIndex, setHoveredServiceIndex] = useState<number | null>(null);
   const heroCopy = HERO_SLIDE_COPY[heroSlideIndex] ?? HERO_SLIDE_COPY[0];
   const jsonLd = {
     "@context": "https://schema.org",
@@ -343,14 +422,14 @@ export function HomeView({ data }: { data: HomeData }) {
   };
 
   return (
-    <div>
-      <LeadCaptureModal projectTypes={projectTypes} />
+    <div className="home-view">
+      <LeadCaptureModal />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
       <section className="hero-carousel relative overflow-hidden bg-secondary text-background">
         <HeroMedia slides={data.slides} index={heroSlideIndex} onIndexChange={setHeroSlideIndex} />
         <div className="hero-carousel-content relative mx-auto flex max-w-7xl items-center px-5 py-16 md:px-8">
           <div className="max-w-2xl">
-            <h1 className="font-display text-4xl leading-tight md:text-6xl">
+            <h1 key={heroSlideIndex} className="hero-slide-copy font-display text-4xl leading-tight md:text-6xl">
               <Highlight text={heroCopy.heading} highlight={heroCopy.highlight} />
             </h1>
             <div className="mt-8 flex flex-wrap gap-3">
@@ -363,166 +442,154 @@ export function HomeView({ data }: { data: HomeData }) {
         </div>
       </section>
 
-      <section className="mx-auto max-w-7xl px-5 py-20 md:px-8">
-        <div className="flex flex-wrap items-end justify-between gap-4">
-          <div>
-            <SectionLabel>Services</SectionLabel>
-            <h2 className="mt-3 font-display text-4xl text-secondary md:text-5xl">Nine ways the studio works.</h2>
-          </div>
-          <Link to="/services" className="text-sm font-semibold text-secondary underline">
-            All services
-          </Link>
-        </div>
-        <div className="mt-10 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
-          {services.map((service, index) => (
-            <Reveal key={service.id} className={index === 0 ? "md:col-span-2 lg:col-span-1" : ""}>
-              <Link to="/services/$slug" params={{ slug: service.slug }} className="group block h-full">
-                <article className="h-full overflow-hidden rounded-3xl bg-surface">
-                  <div className="frame-card overflow-hidden">
+      <section className="home-services-section" aria-labelledby="home-services-title">
+        <div className="home-services-inner">
+          <h2 id="home-services-title" className="completed-gallery-title text-center">
+            Our services
+          </h2>
+          {services.length ? (
+            <div className="home-service-panels" onPointerLeave={() => setHoveredServiceIndex(null)}>
+              {services.map((service, index) => {
+                const isActive = activeServiceIndex === index;
+                const infoId = `home-service-info-${index}`;
+                return (
+                  <article
+                    key={service.id}
+                    className={`home-service-panel${isActive ? " is-active" : ""}${hoveredServiceIndex === index ? " is-hovered" : ""}`}
+                    onPointerEnter={() => setHoveredServiceIndex(index)}
+                  >
                     {service.imageUrl ? (
-                      <img
-                        src={service.imageUrl}
-                        alt={service.imageAlt ?? ""}
-                        className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
-                        loading="lazy"
-                      />
+                      <img src={service.imageUrl} alt="" loading={index < 2 ? "eager" : "lazy"} />
                     ) : null}
-                  </div>
-                  <div className="p-5">
-                    <h3 className="font-display text-2xl text-secondary">{service.title}</h3>
-                    <p className="mt-2 text-sm leading-relaxed text-ink-soft">{service.summary}</p>
-                    <p className="mt-4 inline-flex items-center gap-1 text-sm font-semibold text-secondary">
-                      Learn more <ArrowUpRight className="size-4 text-primary" />
-                    </p>
-                  </div>
-                </article>
-              </Link>
-            </Reveal>
-          ))}
-        </div>
-      </section>
-
-      <section className="bg-secondary text-background">
-        <div className="mx-auto max-w-7xl px-5 py-20 md:px-8">
-          <SectionLabel>
-            <span className="text-primary">How the work is approached</span>
-          </SectionLabel>
-          <h2 className="mt-4 max-w-2xl font-display text-4xl md:text-5xl">Standards we work toward. Not trophies we claim.</h2>
-          <div className="mt-12 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-            {data.principles.map((item, index) => (
-              <article key={item.title} className="rounded-3xl border border-background/15 p-6">
-                <p className="font-display text-3xl text-primary">{String(index + 1).padStart(2, "0")}</p>
-                <h3 className="mt-4 font-display text-2xl">{item.title}</h3>
-                <p className="mt-3 text-sm leading-relaxed text-background/75">{item.body}</p>
-              </article>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      <section className="mx-auto max-w-7xl px-5 py-20 md:px-8">
-        <SectionLabel>Featured projects</SectionLabel>
-        <h2 className="mt-3 font-display text-4xl text-secondary md:text-5xl">Works we have chosen to show.</h2>
-        <div className="mt-10">
-          {data.featured.length ? (
-            <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-4">
-              {data.featured.slice(0, 4).map((project) => (
-                <ProjectCard key={project.id} project={project} onOpen={setSelectedProject} />
-              ))}
+                    <span className="home-service-shade" aria-hidden="true" />
+                    <span className="home-service-vertical-title" aria-hidden="true">
+                      {service.title}
+                    </span>
+                    <button
+                      type="button"
+                      className="home-service-toggle"
+                      aria-label={`Show ${service.title} details`}
+                      aria-expanded={isActive}
+                      aria-controls={`${infoId}-action`}
+                      onClick={() => setActiveServiceIndex(index)}
+                    />
+                    <span className="home-service-info" id={infoId}>
+                      <span className="home-service-info-title">{service.title}</span>
+                      <Link
+                        to="/services/$slug"
+                        params={{ slug: service.slug }}
+                        className="home-service-link"
+                        id={`${infoId}-action`}
+                      >
+                        Explore service <ArrowUpRight aria-hidden="true" />
+                      </Link>
+                    </span>
+                    <Link
+                      to="/services/$slug"
+                      params={{ slug: service.slug }}
+                      aria-label={`${service.title}, explore service`}
+                      className="home-service-panel-link"
+                    >
+                      <span className="sr-only">Explore {service.title}</span>
+                    </Link>
+                  </article>
+                );
+              })}
             </div>
           ) : (
             <EmptyState
-              title="No featured projects yet"
-              body="Completed and ongoing work appears here only after it is published from the studio desk. Nothing on this page is a stand-in project."
+              title="Services are not available"
+              body="Please check back soon for the studio's current service details."
             />
           )}
         </div>
       </section>
 
+      <section className="completed-gallery-section pb-10 md:pb-12" aria-labelledby="our-projects-title">
+        <header className="completed-gallery-header">
+          <h2 id="our-projects-title">Our projects</h2>
+        </header>
+        <div className="completed-gallery-grid our-projects-grid">
+          {OUR_PROJECTS.map((project) => (
+            <figure className="completed-gallery-tile" key={project.src}>
+              <img src={project.src} alt={project.alt} loading="lazy" />
+              <div className="completed-gallery-watermark" aria-hidden="true">
+                <span>Grandeur Constructions</span>
+              </div>
+            </figure>
+          ))}
+        </div>
+      </section>
+
       <section className="completed-gallery-section" aria-labelledby="completed-projects-title">
         <header className="completed-gallery-header">
-          <SectionLabel>Actual Pictures</SectionLabel>
           <h2 id="completed-projects-title">Our Completed Site Pictures</h2>
         </header>
         <div className="completed-gallery-grid">
           {COMPLETED_PROJECT_IMAGES.map((image, index) => (
             <figure className="completed-gallery-tile" key={image.src}>
               <img src={image.src} alt={image.alt} loading={index < 4 ? "eager" : "lazy"} />
+              <div className="completed-gallery-watermark" aria-hidden="true">
+                <span>Grandeur Constructions</span>
+              </div>
             </figure>
           ))}
         </div>
       </section>
 
-      <section className="bg-surface">
-        <div className="mx-auto grid max-w-7xl gap-12 px-5 py-20 md:px-8 lg:grid-cols-2">
-          <div className="lg:col-span-2">
-            <SectionLabel>On site now</SectionLabel>
-            <h2 className="mt-3 font-display text-4xl text-secondary">Ongoing projects</h2>
-            <div className="mt-8">
-              {data.ongoing.length ? (
-                <ul className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-                  {data.ongoing.map((project) => (
-                    <li key={project.id}>
-                      <Link to="/projects/$slug" params={{ slug: project.slug }} className="block h-full rounded-3xl bg-background p-5">
-                        {project.images[0] ? (
-                          <div className="mb-5 aspect-[16/10] overflow-hidden rounded-2xl bg-muted">
-                            <img
-                              src={project.images[0].url}
-                              alt={project.images[0].alt ?? `${project.name} project photograph`}
-                              className="h-full w-full object-cover transition duration-500 hover:scale-105"
-                              loading="lazy"
-                            />
-                          </div>
-                        ) : null}
-                        <p className="font-display text-2xl text-secondary">{project.name}</p>
-                        <p className="mt-1 text-sm text-ink-soft">
-                          {project.location || "Location not recorded"} · {statusLabel(project.status)}
-                        </p>
-                        <p className="mt-5 text-sm leading-relaxed text-ink-soft">
-                          Current site updates and project details are available on the project page.
-                        </p>
-                        <span className="mt-5 inline-flex text-sm font-semibold text-secondary underline">View project</span>
-                      </Link>
-                    </li>
-                  ))}
-                </ul>
-              ) : (
-                <EmptyState
-                  title="Nothing listed as ongoing"
-                  body="Current sites are shown here when a published project is marked ongoing, with a progress figure only if one has been entered."
-                />
-              )}
-            </div>
-          </div>
-          <div className="rounded-3xl bg-background p-7 lg:col-span-2">
-            <SectionLabel>Project snapshot</SectionLabel>
-            <h2 className="mt-3 font-display text-3xl text-secondary">A clear plan from brief to handover.</h2>
-            <p className="mt-4 leading-relaxed text-ink-soft">Every project has a visible scope, a current status and a next step. Select a featured project above to see the working details.</p>
-            <Button to="/projects" variant="dark" className="mt-6">View all projects</Button>
-          </div>
-          {selectedProject ? <ProjectDetailModal project={selectedProject} onClose={() => setSelectedProject(null)} /> : null}
+      <section className="bg-surface pt-12 md:pt-14" aria-labelledby="ongoing-projects-title">
+        <header className="completed-gallery-header">
+          <h2 id="ongoing-projects-title">Ongoing projects</h2>
+        </header>
+        {ongoingProjects.length ? (
+          <ul className="completed-gallery-grid ongoing-gallery-grid">
+            {ongoingProjects.map(({ project, image }) => (
+              <li key={project.id}>
+                <Link
+                  to="/projects/$slug"
+                  params={{ slug: project.slug }}
+                  className="completed-gallery-tile block"
+                  aria-label={image.alt ?? `${project.name} project photograph`}
+                >
+                  <img
+                    src={image.url}
+                    alt={image.alt ?? `${project.name} project photograph`}
+                    loading="lazy"
+                  />
+                  <div className="completed-gallery-watermark" aria-hidden="true">
+                    <span>Grandeur Constructions</span>
+                  </div>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <EmptyState
+            title="No ongoing project photos"
+            body="Ongoing site images will appear here when they are available."
+          />
+        )}
+        <div className="flex justify-center px-5 py-5 md:px-8">
+          <Button to="/projects" variant="dark">View all projects</Button>
         </div>
       </section>
 
-      <section className="mx-auto max-w-7xl px-5 py-20 md:px-8">
-        <SectionLabel>Our process</SectionLabel>
-        <h2 className="mt-3 max-w-2xl font-display text-4xl text-secondary">From the first conversation to handover.</h2>
-        <ol className="mt-10 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-          {data.steps.map((step) => (
-            <li key={step.title} className="rounded-3xl border border-line p-6">
-              <p className="font-display text-3xl text-primary">{String(step.number).padStart(2, "0")}</p>
-              <h3 className="mt-3 font-display text-2xl text-secondary">{step.title}</h3>
-              <p className="mt-2 text-sm leading-relaxed text-ink-soft">{step.body}</p>
-            </li>
-          ))}
-        </ol>
-      </section>
+      <ProcessScrollSection
+        steps={data.steps}
+        constructionImage={
+          constructionImage
+            ? {
+                src: constructionImage.url,
+                alt: constructionImage.alt ?? "A Grandeur project under construction.",
+              }
+            : undefined
+        }
+      />
 
       <section className="bg-surface">
-        <div className="mx-auto max-w-7xl px-5 py-20 md:px-8">
-          <SectionLabel>Testimonials</SectionLabel>
-          <h2 className="mt-3 font-display text-4xl text-secondary">Notes from people we have built for.</h2>
-          <div className="mt-8">
+        <div className="mx-auto max-w-7xl px-5 py-12 text-center md:px-8 md:py-14">
+          <h2 className="font-display text-3xl font-bold text-secondary md:text-5xl">Testimonials</h2>
+          <div className="mt-6">
             {data.testimonials.length ? (
               <TestimonialRow items={data.testimonials} />
             ) : (
@@ -535,136 +602,77 @@ export function HomeView({ data }: { data: HomeData }) {
         </div>
       </section>
 
-      <section className="mx-auto max-w-7xl px-5 py-20 md:px-8">
-        <div className="flex items-end justify-between gap-4">
-          <div>
-            <SectionLabel>People</SectionLabel>
-            <h2 className="mt-3 font-display text-4xl text-secondary">Our team</h2>
-          </div>
-          <Link to="/team" className="text-sm font-semibold underline">
-            Team page
-          </Link>
-        </div>
-        <div className="mt-8">
-          {data.team.length ? (
-            <ul className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-              {data.team.map((member) => (
-                <li key={member.name} className="group flex h-full flex-col rounded-3xl bg-surface p-5 transition-shadow duration-300 hover:shadow-xl">
-                  {member.photoUrl ? (
-                    <img src={member.photoUrl} alt={`${member.name}, ${member.designation}`} className="mb-4 aspect-[4/5] w-full rounded-2xl object-cover object-[center_20%] transition duration-500 group-hover:scale-[1.02]" />
-                  ) : null}
-                  <p className="font-display text-2xl text-secondary">{member.name}</p>
-                  <p className="text-sm text-primary">{member.designation}</p>
-                  {member.bio ? <p className="mt-3 flex-1 text-sm leading-relaxed text-ink-soft">{member.bio}</p> : null}
-                </li>
-              ))}
-            </ul>
-          ) : (
-            <EmptyState
-              title="Team profiles are not published"
-              body="Names, designations and biographies appear here only when the studio adds them. Founder details are included on the About page once supplied."
-            />
-          )}
-        </div>
-      </section>
-
-      <section className="services-showcase" aria-labelledby="services-showcase-title">
-        <div className="services-showcase-inner">
-          <div className="services-showcase-intro">
-            <p className="services-showcase-kicker">What we do?</p>
-            <h2 id="services-showcase-title">
-              <span>Services</span>
-              <strong>We offer</strong>
-            </h2>
-          </div>
-          <div className="services-showcase-list">
-            <article className="services-showcase-item">
-              <img src="/media/design.jpg" alt="Architectural drawings and design materials" loading="lazy" />
-              <h3>Architectural<br />Designs</h3>
-            </article>
-            <article className="services-showcase-item">
-              <img src="/media/residential.jpg" alt="Completed residential construction" loading="lazy" />
-              <h3>Residential<br />Construction</h3>
-            </article>
-            <article className="services-showcase-item">
-              <img src="/media/interior.jpg" alt="Finished interior design" loading="lazy" />
-              <h3>Interior<br />Designs</h3>
-            </article>
-          </div>
-        </div>
-        <div className="consultation-strip">
-          <div className="consultation-strip-content">
-            <span className="consultation-strip-eyebrow">Bring your vision to life</span>
-            <h2>Let&apos;s shape your next space.</h2>
-            <Button to="/consultation" variant="primary">
-              Get free consultation <ArrowUpRight aria-hidden="true" />
-            </Button>
-          </div>
+      <section className="consultation-strip">
+        <div className="consultation-strip-content">
+          <h2>Start your project.</h2>
+          <Button to="/consultation" variant="primary">
+            Get free consultation <ArrowUpRight aria-hidden="true" />
+          </Button>
         </div>
       </section>
 
       <PartnerLogoMarquee />
 
-      <section className="mx-auto max-w-3xl px-5 py-20 md:px-8">
-        <SectionLabel>Questions</SectionLabel>
-        <h2 className="mt-3 font-display text-4xl text-secondary">Before you write.</h2>
-        <Accordion.Root type="single" collapsible className="mt-8 divide-y divide-line border-y border-line">
+      <section className="mx-auto max-w-6xl px-5 py-12 md:px-8 md:py-14">
+        <h2 className="text-center font-display text-3xl font-bold text-secondary md:text-5xl">Frequently asked questions</h2>
+        <Accordion.Root type="single" collapsible className="mx-auto mt-6 w-full divide-y divide-line border-y border-line">
           {data.faqs.map((faq) => (
             <Accordion.Item key={faq.question} value={faq.question}>
               <Accordion.Header>
-                <Accordion.Trigger className="group flex w-full items-center justify-between gap-4 py-5 text-left font-display text-xl text-secondary">
+                <Accordion.Trigger className="group flex w-full items-center justify-between gap-4 py-5 text-left font-display text-lg text-secondary md:whitespace-nowrap md:text-xl">
                   {faq.question}
                   <ChevronDown className="faq-chevron size-5 shrink-0 text-primary" />
                 </Accordion.Trigger>
               </Accordion.Header>
-              <Accordion.Content className="faq-content overflow-hidden pb-5 leading-relaxed text-ink-soft">{faq.answer}</Accordion.Content>
+              <Accordion.Content className="faq-content overflow-hidden text-ink-soft">
+                <div className="pb-5 text-center leading-relaxed">{faq.answer}</div>
+              </Accordion.Content>
             </Accordion.Item>
           ))}
         </Accordion.Root>
       </section>
 
-      <section className="bg-surface" id="contact">
-        <div className="mx-auto max-w-7xl px-5 py-20 md:px-8">
-          <div className="grid gap-10 lg:grid-cols-12">
-            <div className="lg:col-span-5">
-            <SectionLabel>Contact</SectionLabel>
-            <h2 className="mt-3 font-display text-4xl text-secondary">Write to the studio.</h2>
-            <p className="mt-4 text-ink-soft">{settings.address}</p>
-            <div className="mt-6 space-y-2 text-sm">
+      <section className="bg-background" id="contact" aria-label="Contact the studio">
+        <div className="home-contact-layout">
+          <div className="home-contact-details">
+            <h2 className="home-contact-heading font-display text-3xl font-bold text-secondary md:text-5xl">Contact</h2>
+            <div className="home-contact-info-list">
+              <p className="flex items-start gap-3">
+                <MapPin className="mt-1 size-6 shrink-0 text-primary" aria-hidden="true" />
+                <span className="min-w-0 break-words">{settings.address}</span>
+              </p>
               <a
-                className="block font-semibold text-secondary"
+                className="flex items-center gap-3 font-normal text-ink-soft"
                 href={`tel:${phoneDigits(COMPANY.phone)}`}
                 onClick={() => track("phone_click", { location: "home" })}
               >
-                {COMPANY.phone}
+                <Phone className="size-6 shrink-0 text-primary" aria-hidden="true" />
+                <span className="min-w-0 break-words">{COMPANY.phone}</span>
               </a>
               {settings.email ? (
-                <a className="block font-semibold text-secondary" href={`mailto:${settings.email}`}>
-                  {settings.email}
+                <a className="flex items-center gap-3 font-normal text-ink-soft" href={`mailto:${settings.email}`}>
+                  <Mail className="size-6 shrink-0 text-primary" aria-hidden="true" />
+                  <span className="min-w-0 break-words">{settings.email}</span>
                 </a>
               ) : (
-                <p className="text-ink-soft">Email address not published yet.</p>
+                <p className="flex items-center gap-3">
+                  <Mail className="size-6 shrink-0 text-primary" aria-hidden="true" />
+                  <span className="min-w-0 break-words">Email address not published yet.</span>
+                </p>
               )}
+              <a className="inline-flex items-center gap-2 font-normal text-ink-soft underline" href={directionsUrl} target="_blank" rel="noreferrer">
+                <MapPin className="size-5 shrink-0 text-primary" aria-hidden="true" />
+                Open map
+              </a>
             </div>
-            </div>
-            {settings.mapsEmbedUrl ? (
-              <div className="lg:col-span-7">
-                <iframe
-                  title="Map showing the Grandeur Constructions studio in Perambur"
-                  src={settings.mapsEmbedUrl}
-                  width="600"
-                  height="450"
-                  className="contact-map"
-                  style={{ border: 0 }}
-                  allowFullScreen
-                  loading="lazy"
-                  referrerPolicy="no-referrer-when-downgrade"
-                />
-              </div>
-            ) : null}
           </div>
-          <div className="mt-10">
-            <EnquiryForm projectTypes={projectTypes} />
+          <MapEmbed
+            address={settings.address}
+            className="home-contact-map-panel"
+            title={`Map showing Grandeur Constructions at ${settings.address}`}
+          />
+          <div className="home-contact-form">
+            <EnquiryForm />
           </div>
         </div>
       </section>
@@ -677,8 +685,8 @@ function TestimonialRow({ items }: { items: HomeData["testimonials"] }) {
   const item = items[index];
   if (!item) return null;
   return (
-    <div className="rounded-3xl bg-background p-8 md:p-12">
-      <blockquote className="max-w-3xl font-display text-3xl leading-snug text-secondary md:text-4xl">
+    <div className="rounded-3xl bg-background p-8 text-center md:p-12">
+      <blockquote className="mx-auto max-w-3xl font-display text-3xl leading-snug text-secondary md:text-4xl">
         “{item.quote}”
       </blockquote>
       <p className="mt-6 text-sm text-ink-soft">
@@ -687,7 +695,7 @@ function TestimonialRow({ items }: { items: HomeData["testimonials"] }) {
         {item.location ? ` · ${item.location}` : ""}
       </p>
       {items.length > 1 ? (
-        <div className="mt-8 flex gap-3">
+        <div className="mt-8 flex justify-center gap-3">
           <button
             type="button"
             className="min-h-11 rounded-full border border-line px-4 text-sm"

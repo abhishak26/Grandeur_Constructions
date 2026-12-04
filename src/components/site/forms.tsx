@@ -102,12 +102,12 @@ function CompactLeadForm() {
   );
 }
 
-export function EnquiryForm({ projectTypes, compact = false }: { projectTypes: string[]; compact?: boolean }) {
+export function EnquiryForm({ compact = false }: { compact?: boolean }) {
   if (compact) return <CompactLeadForm />;
-  return <StandardEnquiryForm projectTypes={projectTypes} />;
+  return <StandardEnquiryForm />;
 }
 
-function StandardEnquiryForm({ projectTypes }: { projectTypes: string[] }) {
+function StandardEnquiryForm() {
   const [done, setDone] = useState<string | null>(null);
   const [formError, setFormError] = useState<string | null>(null);
   const form = useForm<EnquiryInput, unknown, EnquiryData>({

@@ -1,8 +1,9 @@
 import { httpsOrNull, safeGa } from "@/lib/schemas";
-import { COMPANY } from "@/lib/company";
+import { COMPANY, PUBLIC_SERVICE_SLUGS } from "@/lib/company";
 import { bool, db, imagesByProject, num, str, strOrNull } from "@/lib/server/util";
 
 function mapSettings(row: Record<string, unknown> | undefined) {
+  const mapsEmbedUrl = httpsOrNull(strOrNull(row?.maps_embed_url));
   return {
     companyName: str(row?.company_name) || "Grandeur Constructions",
     tagline: str(row?.tagline) || "Building Trust. Creating Legacies.",
@@ -12,7 +13,8 @@ function mapSettings(row: Record<string, unknown> | undefined) {
     phone: COMPANY.phone,
     email: strOrNull(row?.email),
     whatsapp: COMPANY.phone,
-    mapsEmbedUrl: httpsOrNull(strOrNull(row?.maps_embed_url)),
+    mapsEmbedUrl:
+      mapsEmbedUrl?.replace(/^https:\/\/maps\.google\.com\/maps(?=\?)/i, "https://www.google.com/maps") ?? null,
     publicSiteUrl: httpsOrNull(strOrNull(row?.public_site_url)),
     facebook: httpsOrNull(strOrNull(row?.facebook)),
     instagram: httpsOrNull(strOrNull(row?.instagram)),
@@ -119,7 +121,9 @@ export async function loadChrome() {
   ]);
   return {
     settings,
-    services: services.map((row) => ({ slug: str(row.slug), title: str(row.title) })),
+    services: services
+      .filter((row) => PUBLIC_SERVICE_SLUGS.has(str(row.slug)))
+      .map((row) => ({ slug: str(row.slug), title: str(row.title) })),
   };
 }
 
@@ -168,7 +172,7 @@ export async function loadHome() {
     settings,
     home: mapHome(homeRows[0]),
     slides: slides.map((row) => ({ imageUrl: str(row.image_url), alt: strOrNull(row.alt) })),
-    services: services.map(mapService),
+    services: services.map(mapService).filter((service) => PUBLIC_SERVICE_SLUGS.has(service.slug)),
     principles: principles.map((row) => ({ title: str(row.title), body: str(row.body) })),
     faqs: faqs.map((row) => ({ question: str(row.question), answer: str(row.answer) })),
     steps: steps.map((row) => ({
@@ -202,10 +206,14 @@ export async function loadServices() {
       select * from services where published = true order by display_order asc, title asc
     `,
   ]);
-  return { ...chrome, servicesFull: rows.map(mapService) };
+  return {
+    ...chrome,
+    servicesFull: rows.map(mapService).filter((service) => PUBLIC_SERVICE_SLUGS.has(service.slug)),
+  };
 }
 
 export async function loadService(slug: string) {
+  if (!PUBLIC_SERVICE_SLUGS.has(slug)) return null;
   const sql = await db();
   const rows = await sql<Record<string, unknown>>`
     select * from services where slug = ${slug} and published = true limit 1
@@ -341,7 +349,7 @@ export async function loadSitemap() {
   ]);
   return {
     origin: settings.publicSiteUrl,
-    services: services.map((row) => row.slug),
+    services: services.map((row) => row.slug).filter((slug) => PUBLIC_SERVICE_SLUGS.has(slug)),
     projects: projects.map((row) => row.slug),
     posts: posts.map((row) => row.slug),
   };

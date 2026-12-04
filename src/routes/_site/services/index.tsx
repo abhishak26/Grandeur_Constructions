@@ -11,7 +11,7 @@ export const Route = createFileRoute("/_site/services/")({
       {
         name: "description",
         content:
-          "Residential and commercial construction, design, interiors, engineering, renovation and project management in Chennai.",
+          "Residential construction, commercial construction, interior design, turnkey construction and renovation in Chennai.",
       },
     ],
   }),
@@ -25,7 +25,7 @@ function ServicesPage() {
       <PageIntro
         kicker="Services"
         title="The work the studio will take on."
-        lede="Nine services. Each one is scoped in writing before construction starts."
+        lede="Five core services, each scoped in writing before construction starts."
       />
       <div className="mx-auto grid max-w-7xl gap-5 px-5 py-14 md:grid-cols-2 md:px-8 lg:grid-cols-3">
         {servicesFull.map((service) => (
