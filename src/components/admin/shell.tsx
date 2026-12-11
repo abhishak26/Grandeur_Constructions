@@ -1,5 +1,6 @@
 import { Link, useRouter } from "@tanstack/react-router";
 import type { ReactNode } from "react";
+import { Toaster } from "sonner";
 import { logoutAdmin } from "@/lib/admin.functions";
 
 const LINKS = [
@@ -20,6 +21,7 @@ export function AdminShell({ name, children }: { name: string; children: ReactNo
   const router = useRouter();
   return (
     <div className="min-h-screen bg-surface">
+      <Toaster position="top-right" richColors />
       <header className="border-b border-line bg-secondary text-background">
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-4">
           <div>

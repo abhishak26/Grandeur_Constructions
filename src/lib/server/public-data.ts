@@ -286,17 +286,23 @@ export async function loadTestimonialsPage() {
 export async function loadPosts() {
   const sql = await db();
   const chrome = await loadChrome();
-  const rows = await sql<Record<string, unknown>>`
-    select p.slug, p.title, p.excerpt, p.featured_image,
+  const [rows, categories] = await Promise.all([
+    sql<Record<string, unknown>>`
+    select p.slug, p.title, p.excerpt, p.featured_image, p.is_featured, p.is_most_read, p.views,
            to_char(p.published_at at time zone 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS"Z"') as published_at,
            c.name as category_name
     from blog_posts p
     left join blog_categories c on c.id = p.category_id
     where p.status = 'published'
     order by p.published_at desc nulls last, p.created_at desc
-  `;
+    `,
+    sql<{ id: string; name: string; slug: string }>`
+      select id, name, slug from blog_categories order by name asc
+    `,
+  ]);
   return {
     ...chrome,
+    categories,
     posts: rows.map((row) => ({
       slug: str(row.slug),
       title: str(row.title),
@@ -304,16 +310,23 @@ export async function loadPosts() {
       featuredImage: strOrNull(row.featured_image),
       publishedAt: strOrNull(row.published_at),
       categoryName: strOrNull(row.category_name),
+      isFeatured: bool(row.is_featured),
+      isMostRead: bool(row.is_most_read),
+      views: num(row.views),
     })),
   };
 }
 
 export async function loadPost(slug: string) {
   const sql = await db();
+  await sql`
+    update blog_posts set views = views + 1
+    where slug = ${slug} and status = 'published'
+  `;
   const rows = await sql<Record<string, unknown>>`
     select p.title, p.slug, p.excerpt, p.content, p.featured_image, p.seo_title, p.seo_description,
            to_char(p.published_at at time zone 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS"Z"') as published_at,
-           c.name as category_name
+           c.name as category_name, p.is_featured, p.is_most_read, p.views
     from blog_posts p
     left join blog_categories c on c.id = p.category_id
     where p.slug = ${slug} and p.status = 'published'
@@ -334,6 +347,9 @@ export async function loadPost(slug: string) {
       seoDescription: strOrNull(row.seo_description),
       publishedAt: strOrNull(row.published_at),
       categoryName: strOrNull(row.category_name),
+      isFeatured: bool(row.is_featured),
+      isMostRead: bool(row.is_most_read),
+      views: num(row.views),
     },
   };
 }

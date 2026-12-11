@@ -36,15 +36,22 @@ export async function submitEnquiry(input: unknown) {
   await sql`
     insert into enquiries (
       id, reference, full_name, email, phone, project_type, project_location,
-      estimated_budget, project_description, preferred_contact, privacy_consent, status
+      estimated_budget, project_description, preferred_contact, privacy_consent, source, whatsapp_updates, status
     ) values (
       ${id}, ${code}, ${parsed.data.fullName}, ${parsed.data.email.toLowerCase()}, ${parsed.data.phone},
       ${parsed.data.projectType}, ${parsed.data.projectLocation}, ${blank(parsed.data.estimatedBudget)},
-      ${parsed.data.projectDescription}, ${parsed.data.preferredContact}, true, 'new'
+      ${parsed.data.projectDescription}, ${parsed.data.preferredContact}, ${parsed.data.privacyConsent},
+      ${parsed.data.source}, ${parsed.data.whatsappUpdates}, 'new'
     )
   `;
   await logActivity("Enquiry received", "enquiry", id);
-  await notify("enquiry", { reference: code, email: parsed.data.email, name: parsed.data.fullName });
+  await notify("enquiry", {
+    reference: code,
+    email: parsed.data.email,
+    name: parsed.data.fullName,
+    source: parsed.data.source,
+    whatsappUpdates: String(parsed.data.whatsappUpdates),
+  });
   return { ok: true as const, reference: code };
 }
 

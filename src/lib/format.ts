@@ -41,16 +41,68 @@ export function track(name: string, params?: Record<string, string>) {
 
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
-export function richBlocks(text: string): { kind: "h2" | "p"; text: string }[] {
-  return text
-    .split(/\n{2,}/)
-    .map((block) => block.trim())
-    .filter(Boolean)
-    .map((block) => {
-      if (block.startsWith("## ")) return { kind: "h2" as const, text: block.slice(3).trim() };
-      if (block.startsWith("# ")) return { kind: "h2" as const, text: block.slice(2).trim() };
-      return { kind: "p" as const, text: block };
-    });
+export function richBlocks(
+  text: string,
+): (
+  | { kind: "h2" | "p"; text: string }
+  | { kind: "ul"; items: string[] }
+  | { kind: "image"; src: string; alt: string }
+)[] {
+  const blocks: (
+    | { kind: "h2" | "p"; text: string }
+    | { kind: "ul"; items: string[] }
+    | { kind: "image"; src: string; alt: string }
+  )[] = [];
+  let paragraph: string[] = [];
+  let items: string[] = [];
+
+  const flushParagraph = () => {
+    if (paragraph.length) blocks.push({ kind: "p", text: paragraph.join("\n") });
+    paragraph = [];
+  };
+  const flushList = () => {
+    if (items.length) blocks.push({ kind: "ul", items });
+    items = [];
+  };
+
+  for (const rawLine of text.split(/\r?\n/)) {
+    const line = rawLine.trim();
+    if (!line) {
+      flushParagraph();
+      flushList();
+      continue;
+    }
+
+    const heading = /^#{1,3}\s+(.+)$/.exec(line);
+    if (heading) {
+      flushParagraph();
+      flushList();
+      blocks.push({ kind: "h2", text: heading[1].trim() });
+      continue;
+    }
+
+    const item = /^[-*]\s+(.+)$/.exec(line);
+    if (item) {
+      flushParagraph();
+      items.push(item[1].trim());
+      continue;
+    }
+
+    const image = /^!\[([^\]]*)\]\((https:\/\/[^)\s]+)\)$/.exec(line);
+    if (image) {
+      flushParagraph();
+      flushList();
+      blocks.push({ kind: "image", alt: image[1].trim(), src: image[2] });
+      continue;
+    }
+
+    flushList();
+    paragraph.push(line);
+  }
+
+  flushParagraph();
+  flushList();
+  return blocks;
 }
 
 export { MONTHS };

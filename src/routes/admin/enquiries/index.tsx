@@ -44,6 +44,14 @@ function EnquiriesPage() {
                 <p className="text-sm text-ink-soft">
                   {item.reference} · {enquiryStatusLabel(item.status)} · {formatWhen(item.createdAt)}
                 </p>
+                <p className="mt-1 text-xs font-medium text-secondary">
+                  {item.source === "blog_sidebar"
+                    ? "Blog Sidebar"
+                    : item.source === "blog_footer_strip"
+                      ? "Blog Footer Strip"
+                      : "Website"}
+                  {item.whatsappUpdates ? " · WhatsApp updates opted in" : ""}
+                </p>
               </Link>
             </li>
           ))}

@@ -129,7 +129,8 @@ export function Footer({
   );
 }
 
-export function WhatsAppButton() {
+export function WhatsAppButton({ hidden = false }: { hidden?: boolean }) {
+  if (hidden) return null;
   const digits = "919840822267";
   return (
     <a

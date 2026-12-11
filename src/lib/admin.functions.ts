@@ -122,6 +122,10 @@ export const saveAdminPost = createServerFn({ method: "POST" })
   .validator((input: unknown) => input)
   .handler(async ({ data: input }) => (await data()).savePost(input));
 
+export const updateAdminPostFlags = createServerFn({ method: "POST" })
+  .validator((input: unknown) => input)
+  .handler(async ({ data: input }) => (await data()).updatePostFlags(input));
+
 export const deleteAdminPost = createServerFn({ method: "POST" })
   .validator((id: string) => id)
   .handler(async ({ data: id }) => (await data()).deletePost(id));

@@ -1,8 +1,8 @@
-import { slugify } from "@/lib/format";
 import {
   httpsOrNull,
   noteSchema,
   parseBody,
+  postFlagsSchema,
   postSchema,
   projectSchema,
   safeGa,
@@ -312,6 +312,8 @@ function mapEnquiry(row: Record<string, unknown>) {
     estimatedBudget: strOrNull(row.estimated_budget),
     projectDescription: str(row.project_description),
     preferredContact: str(row.preferred_contact),
+    source: str(row.source) || "website",
+    whatsappUpdates: bool(row.whatsapp_updates),
     status: str(row.status),
     internalNotes: str(row.internal_notes),
     createdAt: str(row.created_at),
@@ -325,7 +327,7 @@ export async function listEnquiries(query: string, status: string) {
   const q = query.trim();
   const rows = await sql<Record<string, unknown>>`
     select id, reference, full_name, email, phone, project_type, project_location, estimated_budget,
-           project_description, preferred_contact, status, internal_notes,
+           project_description, preferred_contact, source, whatsapp_updates, status, internal_notes,
            to_char(created_at at time zone 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS"Z"') as created_at
     from enquiries
     where (${status} = '' or status = ${status})
@@ -348,7 +350,7 @@ export async function getEnquiry(id: string) {
   const sql = await db();
   const rows = await sql<Record<string, unknown>>`
     select id, reference, full_name, email, phone, project_type, project_location, estimated_budget,
-           project_description, preferred_contact, status, internal_notes,
+           project_description, preferred_contact, source, whatsapp_updates, status, internal_notes,
            to_char(created_at at time zone 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS"Z"') as created_at
     from enquiries where id = ${id} limit 1
   `;
@@ -721,9 +723,13 @@ export async function listPostsAdmin() {
   const sql = await db();
   const [posts, categories] = await Promise.all([
     sql<Record<string, unknown>>`
-      select id, slug, title, status,
-             to_char(updated_at at time zone 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS"Z"') as updated_at
-      from blog_posts order by updated_at desc
+      select p.id, p.slug, p.title, p.status, p.featured_image, p.is_featured, p.is_most_read,
+             c.name as category_name,
+             to_char(p.published_at at time zone 'UTC', 'YYYY-MM-DD') as published_at,
+             to_char(p.updated_at at time zone 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS"Z"') as updated_at
+      from blog_posts p
+      left join blog_categories c on c.id = p.category_id
+      order by p.updated_at desc
     `,
     sql<{ id: string; name: string; slug: string }>`select id, name, slug from blog_categories order by name asc`,
   ]);
@@ -734,6 +740,11 @@ export async function listPostsAdmin() {
       slug: str(row.slug),
       title: str(row.title),
       status: str(row.status),
+      featuredImage: strOrNull(row.featured_image),
+      categoryName: strOrNull(row.category_name),
+      publishedAt: strOrNull(row.published_at),
+      isFeatured: bool(row.is_featured),
+      isMostRead: bool(row.is_most_read),
       updatedAt: str(row.updated_at),
     })),
     categories,
@@ -757,7 +768,10 @@ export async function getPost(id: string) {
         content: "",
         categoryId: "",
         featuredImage: "",
+        publishedAt: new Date().toISOString().slice(0, 10),
         status: "draft",
+        isFeatured: false,
+        isMostRead: false,
         seoTitle: "",
         seoDescription: "",
       },
@@ -777,7 +791,10 @@ export async function getPost(id: string) {
       content: str(row.content),
       categoryId: str(row.category_id),
       featuredImage: str(row.featured_image),
+      publishedAt: str(row.published_at).slice(0, 10) || new Date().toISOString().slice(0, 10),
       status: str(row.status) === "published" ? "published" : "draft",
+      isFeatured: bool(row.is_featured),
+      isMostRead: bool(row.is_most_read),
       seoTitle: str(row.seo_title),
       seoDescription: str(row.seo_description),
     },
@@ -794,47 +811,51 @@ export async function savePost(input: unknown) {
     return { ok: false as const, message: "Featured image address is not allowed." };
   }
   const sql = await db();
-  let categoryId = blank(data.categoryId);
-  if (data.newCategory?.trim()) {
-    const name = data.newCategory.trim();
-    const slug = slugify(name);
-    const existing = await sql<{ id: string }>`select id from blog_categories where slug = ${slug} limit 1`;
-    if (existing[0]) categoryId = existing[0].id;
-    else {
-      categoryId = uid();
-      await sql`insert into blog_categories (id, slug, name) values (${categoryId}, ${slug}, ${name})`;
-    }
-  }
+  const categoryId = data.categoryId;
   const id = data.id || uid();
   const clash = await sql<{ id: string }>`select id from blog_posts where slug = ${data.slug} and id <> ${id} limit 1`;
   if (clash.length) return { ok: false as const, message: "Another article already uses that address." };
+  const publishedAt = new Date(`${data.publishedAt}T12:00:00.000Z`).toISOString();
   if (data.id) {
     await sql`
       update blog_posts set
         slug = ${data.slug}, title = ${data.title}, excerpt = ${blank(data.excerpt)}, content = ${data.content},
         category_id = ${categoryId}, featured_image = ${blank(data.featuredImage)}, status = ${data.status},
+        is_featured = ${data.isFeatured}, is_most_read = ${data.isMostRead},
         seo_title = ${blank(data.seoTitle)}, seo_description = ${blank(data.seoDescription)},
-        published_at = case
-          when ${data.status} = 'published' then coalesce(published_at, now())
-          else published_at
-        end,
+        published_at = ${publishedAt},
         updated_at = now()
       where id = ${id}
     `;
   } else {
     await sql`
       insert into blog_posts (
-        id, slug, title, excerpt, content, category_id, featured_image, status, published_at, seo_title, seo_description
+        id, slug, title, excerpt, content, category_id, featured_image, status, published_at,
+        is_featured, is_most_read, seo_title, seo_description
       ) values (
         ${id}, ${data.slug}, ${data.title}, ${blank(data.excerpt)}, ${data.content}, ${categoryId},
-        ${blank(data.featuredImage)}, ${data.status},
-        ${data.status === "published" ? new Date().toISOString() : null},
+        ${blank(data.featuredImage)}, ${data.status}, ${publishedAt},
+        ${data.isFeatured}, ${data.isMostRead},
         ${blank(data.seoTitle)}, ${blank(data.seoDescription)}
       )
     `;
   }
   await logActivity("Article saved", "blog", id);
   return { ok: true as const, id };
+}
+
+export async function updatePostFlags(input: unknown) {
+  const admin = await guard();
+  if (!isAdmin(admin)) return admin;
+  const parsed = parseBody(postFlagsSchema, input);
+  if (!parsed.ok) return parsed;
+  const sql = await db();
+  await sql`
+    update blog_posts
+    set is_featured = ${parsed.data.isFeatured}, is_most_read = ${parsed.data.isMostRead}, updated_at = now()
+    where id = ${parsed.data.id}
+  `;
+  return { ok: true as const };
 }
 
 export async function deletePost(id: string) {

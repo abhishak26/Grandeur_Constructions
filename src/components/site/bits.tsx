@@ -98,22 +98,58 @@ export function RichText({ text, className }: { text: string; className?: string
   return (
     <div className={cn("space-y-4", className)}>
       {blocks.map((block, index) =>
-        block.kind === "h2" ? (
+        block.kind === "image" ? (
+          <figure key={index}>
+            <img src={block.src} alt={block.alt} loading="lazy" decoding="async" />
+            {block.alt ? <figcaption>{block.alt}</figcaption> : null}
+          </figure>
+        ) : block.kind === "h2" ? (
           <h2 key={index} className="font-display text-2xl text-secondary">
-            {block.text}
+            <InlineRichText text={block.text} />
           </h2>
+        ) : block.kind === "ul" ? (
+          <ul key={index} className="list-disc space-y-2 pl-5">
+            {block.items.map((item, itemIndex) => (
+              <li key={itemIndex} className="leading-relaxed text-ink-soft">
+                <InlineRichText text={item} />
+              </li>
+            ))}
+          </ul>
         ) : (
           <p key={index} className="leading-relaxed text-ink-soft">
             {block.text.split("\n").map((line, lineIndex) => (
               <span key={lineIndex}>
                 {lineIndex > 0 ? <br /> : null}
-                {line}
+                <InlineRichText text={line} />
               </span>
             ))}
           </p>
         ),
       )}
     </div>
+  );
+}
+
+function InlineRichText({ text }: { text: string }) {
+  return (
+    <>
+      {text
+        .split(/(\[[^\]]+\]\(https:\/\/[^)\s]+\)|\*\*[^*]+\*\*)/g)
+        .map((part, index) => {
+          const link = /^\[([^\]]+)\]\((https:\/\/[^)\s]+)\)$/.exec(part);
+          if (link) {
+            return (
+              <a key={index} href={link[2]} target="_blank" rel="noreferrer">
+                {link[1]}
+              </a>
+            );
+          }
+          if (part.startsWith("**") && part.endsWith("**")) {
+            return <strong key={index}>{part.slice(2, -2)}</strong>;
+          }
+          return part;
+        })}
+    </>
   );
 }
 

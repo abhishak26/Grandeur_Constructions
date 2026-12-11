@@ -28,6 +28,8 @@ function EnquiryDetail() {
         <div><dt className="text-ink-soft">Location</dt><dd>{item.projectLocation}</dd></div>
         <div><dt className="text-ink-soft">Budget</dt><dd>{item.estimatedBudget || "Not given"}</dd></div>
         <div><dt className="text-ink-soft">Preferred contact</dt><dd>{item.preferredContact}</dd></div>
+        <div><dt className="text-ink-soft">Source</dt><dd>{item.source === "blog_sidebar" ? "Blog Sidebar" : item.source === "blog_footer_strip" ? "Blog Footer Strip" : "Website"}</dd></div>
+        <div><dt className="text-ink-soft">WhatsApp updates</dt><dd>{item.whatsappUpdates ? "Opted in" : "Not opted in"}</dd></div>
         <div className="md:col-span-2"><dt className="text-ink-soft">Description</dt><dd className="whitespace-pre-wrap">{item.projectDescription}</dd></div>
       </dl>
       <form

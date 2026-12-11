@@ -29,6 +29,8 @@ export const enquirySchema = z.object({
     .max(4000),
   preferredContact: contactMethod,
   privacyConsent: z.boolean().refine((value) => value, "Consent is required before we can store this enquiry."),
+  source: z.enum(["website", "blog_sidebar", "blog_footer_strip"]).optional().default("website"),
+  whatsappUpdates: z.boolean().optional().default(false),
   companyUrl: z.string().max(200).optional().default(""),
 });
 
@@ -153,12 +155,27 @@ export const postSchema = z.object({
     .regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, "Use lowercase letters, numbers, and hyphens."),
   excerpt: z.string().trim().max(300).optional().default(""),
   content: z.string().trim().min(10).max(20000),
-  categoryId: z.string().trim().max(80).optional().default(""),
-  newCategory: z.string().trim().max(60).optional().default(""),
+  categoryId: z.string().trim().min(1).max(80),
   featuredImage: assetUrl.optional().default(""),
+  publishedAt: z
+    .string()
+    .trim()
+    .regex(/^\d{4}-\d{2}-\d{2}$/, "Choose a publication date.")
+    .refine((value) => {
+      const date = new Date(`${value}T00:00:00.000Z`);
+      return !Number.isNaN(date.getTime()) && date.toISOString().slice(0, 10) === value;
+    }, "Choose a real publication date."),
   status: z.enum(["draft", "published"]),
+  isFeatured: z.boolean().optional().default(false),
+  isMostRead: z.boolean().optional().default(false),
   seoTitle: z.string().trim().max(160).optional().default(""),
   seoDescription: z.string().trim().max(300).optional().default(""),
+});
+
+export const postFlagsSchema = z.object({
+  id: z.string().trim().min(1).max(80),
+  isFeatured: z.boolean(),
+  isMostRead: z.boolean(),
 });
 
 export const settingsSchema = z.object({

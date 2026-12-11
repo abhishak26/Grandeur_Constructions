@@ -102,6 +102,107 @@ function CompactLeadForm() {
   );
 }
 
+export function BlogLeadForm({
+  source,
+  variant,
+}: {
+  source: "blog_sidebar" | "blog_footer_strip";
+  variant: "sidebar" | "footer";
+}) {
+  const [done, setDone] = useState<string | null>(null);
+  const [formError, setFormError] = useState<string | null>(null);
+  const form = useForm<EnquiryInput, unknown, EnquiryData>({
+    resolver: zodResolver(enquirySchema),
+    defaultValues: {
+      fullName: "",
+      email: "",
+      phone: "",
+      projectType: variant === "footer" ? "Residential" : "Blog enquiry",
+      projectLocation: "Chennai",
+      estimatedBudget: "",
+      projectDescription:
+        variant === "footer" ? "Enquiry from the Blog Footer Strip." : "Enquiry from the Blog Sidebar.",
+      preferredContact: "phone",
+      privacyConsent: false,
+      source,
+      whatsappUpdates: false,
+    },
+  });
+
+  if (done) {
+    return (
+      <div className="blog-lead-success" role="status">
+        <strong>Thank you. Your enquiry is with our team.</strong>
+        <span>Reference: {done}</span>
+        <button type="button" onClick={() => setDone(null)}>Send another enquiry</button>
+      </div>
+    );
+  }
+
+  return (
+    <form
+      className={`blog-lead-form blog-lead-form-${variant}`}
+      noValidate
+      onSubmit={form.handleSubmit(async (values) => {
+        setFormError(null);
+        const result = await sendEnquiry({ data: values });
+        if (!result.ok) {
+          setFormError(result.message);
+          if ("fieldErrors" in result) {
+            for (const [key, message] of Object.entries(result.fieldErrors)) {
+              form.setError(key as keyof EnquiryInput, { message });
+            }
+          }
+          return;
+        }
+        track("enquiry_submit", { source });
+        setDone(result.reference);
+        form.reset();
+      })}
+    >
+      {variant === "footer" ? (
+        <Field label="Project / City" error={form.formState.errors.projectType?.message}>
+          <select className="blog-lead-control" {...form.register("projectType")}>
+            <option value="Chennai">Chennai</option>
+            <option value="Residential">Residential</option>
+            <option value="Commercial">Commercial</option>
+            <option value="Interiors">Interiors</option>
+          </select>
+        </Field>
+      ) : (
+        <input type="hidden" {...form.register("projectType")} />
+      )}
+      <Field label="Name" error={form.formState.errors.fullName?.message}>
+        <input className="blog-lead-control" placeholder="Your name" autoComplete="name" {...form.register("fullName")} />
+      </Field>
+      <Field label="Mobile Number" error={form.formState.errors.phone?.message}>
+        <span className="blog-lead-phone">
+          <span className="blog-lead-country"><IndiaFlag /> +91</span>
+          <input className="blog-lead-phone-input" placeholder="Mobile number" type="tel" autoComplete="tel" {...form.register("phone")} />
+        </span>
+      </Field>
+      <Field label="Email Address" error={form.formState.errors.email?.message}>
+        <input className="blog-lead-control" placeholder="Email address" type="email" autoComplete="email" {...form.register("email")} />
+      </Field>
+      <label className="blog-lead-checkbox">
+        <input type="checkbox" {...form.register("whatsappUpdates")} />
+        <span>Get updates on WhatsApp</span>
+      </label>
+      <label className="blog-lead-checkbox blog-lead-consent">
+        <input type="checkbox" {...form.register("privacyConsent")} />
+        <span>I agree that Grandeur Constructions may store these details to reply to my enquiry.</span>
+      </label>
+      {form.formState.errors.privacyConsent ? (
+        <p className="blog-lead-error" role="alert">{form.formState.errors.privacyConsent.message}</p>
+      ) : null}
+      {formError ? <p className="blog-lead-error" role="alert">{formError}</p> : null}
+      <button className="blog-lead-submit" type="submit" disabled={form.formState.isSubmitting}>
+        {form.formState.isSubmitting ? "Sending…" : variant === "footer" ? "Submit" : "Enquire Now"}
+      </button>
+    </form>
+  );
+}
+
 export function EnquiryForm({ compact = false }: { compact?: boolean }) {
   if (compact) return <CompactLeadForm />;
   return <StandardEnquiryForm />;
