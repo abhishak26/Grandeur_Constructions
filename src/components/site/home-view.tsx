@@ -10,11 +10,14 @@ import {
 import { useEffect, useRef, useState } from "react";
 import { useReducedMotion } from "framer-motion";
 import { Button, EmptyState } from "@/components/site/bits";
+import { formatBlogDate } from "@/components/site/blog";
 import { EnquiryForm } from "@/components/site/forms";
 import { COMPANY } from "@/lib/company";
-import type { getHome } from "@/lib/public.functions";
+import type { getHome, getPosts } from "@/lib/public.functions";
 
-type HomeData = Awaited<ReturnType<typeof getHome>>;
+type HomeData = Awaited<ReturnType<typeof getHome>> & {
+  blogPosts: Awaited<ReturnType<typeof getPosts>>["posts"];
+};
 
 function LeadCaptureModal() {
   const [open, setOpen] = useState(false);
@@ -676,7 +679,7 @@ export function HomeView({ data }: { data: HomeData }) {
 
       <PartnerLogoMarquee />
 
-      <section className="mx-auto max-w-6xl px-5 py-12 md:px-8 md:py-14">
+      <section className="mx-auto max-w-6xl px-5 pt-12 pb-5 md:px-8 md:pt-14 md:pb-6">
         <h2 className="text-center font-display text-3xl font-bold text-secondary md:text-5xl">Frequently asked questions</h2>
         <Accordion.Root type="single" collapsible className="mx-auto mt-6 w-full divide-y divide-line border-y border-line">
           {data.faqs.map((faq) => (
@@ -694,8 +697,54 @@ export function HomeView({ data }: { data: HomeData }) {
           ))}
         </Accordion.Root>
       </section>
-
+      <HomeBlogsSection posts={data.blogPosts} />
     </div>
+  );
+}
+
+function HomeBlogsSection({ posts }: { posts: HomeData["blogPosts"] }) {
+  const trackRef = useRef<HTMLDivElement>(null);
+  if (!posts.length) return null;
+
+  function scrollBlogs(direction: number) {
+    const track = trackRef.current;
+    if (!track) return;
+    track.scrollBy({ left: direction * track.clientWidth, behavior: "smooth" });
+  }
+
+  return (
+    <section className="home-blog-section" aria-labelledby="home-blogs-heading">
+      <header className="home-blog-header">
+        <h2 id="home-blogs-heading">Blogs</h2>
+        <div className="home-blog-controls">
+          <button type="button" aria-label="Previous blogs" onClick={() => scrollBlogs(-1)}>
+            <ChevronLeft aria-hidden="true" />
+          </button>
+          <button type="button" aria-label="Next blogs" onClick={() => scrollBlogs(1)}>
+            <ChevronRight aria-hidden="true" />
+          </button>
+        </div>
+      </header>
+      <div className="home-blog-track" ref={trackRef}>
+        {posts.slice(0, 8).map((post) => (
+          <article className="home-blog-card" key={post.slug}>
+            <Link to="/blog/$slug" params={{ slug: post.slug }} className="home-blog-image">
+              <img src={post.featuredImage || "/media/hero-work.jpg"} alt={post.title} loading="lazy" />
+            </Link>
+            <p className="home-blog-date">{formatBlogDate(post.publishedAt)}</p>
+            <h3>
+              <Link to="/blog/$slug" params={{ slug: post.slug }}>{post.title}</Link>
+            </h3>
+            <Link to="/blog/$slug" params={{ slug: post.slug }} className="home-blog-read-more">
+              Read more <ArrowUpRight aria-hidden="true" />
+            </Link>
+          </article>
+        ))}
+      </div>
+      <div className="home-blog-footer">
+        <Link to="/blog">View all blogs <ArrowUpRight aria-hidden="true" /></Link>
+      </div>
+    </section>
   );
 }
 

@@ -1,7 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { Mail, MapPin, Phone } from "lucide-react";
 import { EnquiryForm } from "@/components/site/forms";
-import { PageIntro } from "@/components/site/bits";
 import { MapEmbed } from "@/components/site/map-embed";
 import { COMPANY } from "@/lib/company";
 import { phoneDigits, track } from "@/lib/format";
@@ -22,30 +21,42 @@ export const Route = createFileRoute("/_site/contact")({
   component: ContactPage,
 });
 
+function ContactHero() {
+  return (
+    <section className="contact-hero" aria-label="Contact Us">
+      <img src="/media/hero-home.jpg" alt="" className="contact-hero-image" />
+      <div className="contact-hero-shade" />
+      <h1>Contact Us</h1>
+    </section>
+  );
+}
+
 function ContactPage() {
   const { settings } = Route.useLoaderData();
   const directionsUrl = getGoogleMapsSearchUrl(settings.address);
   return (
     <>
-      <PageIntro
-        kicker="Contact"
-        title="Tell us about the building."
-        lede="The form saves an enquiry for the studio. It does not confirm a visit or a price."
-      />
-      <div className="contact-page-layout">
-        <div className="contact-form-wrap">
+      <ContactHero />
+      <section className="contact-enquiry-section" aria-label="Enquiry form">
+        <div className="contact-enquiry-inner">
           <div className="contact-form-shell">
             <EnquiryForm />
           </div>
         </div>
-        <section className="contact-map-stage" aria-labelledby="contact-studio-heading">
-          <div className="contact-details-panel">
-            <h2 id="contact-studio-heading" className="font-display text-2xl text-secondary">Studio</h2>
-            <div className="contact-details-info-list">
+      </section>
+      <section className="contact-map-stage" aria-label="Visit our Chennai office">
+        <div className="contact-details-panel">
+          <p className="contact-section-kicker">Visit us</p>
+          <div className="contact-details-info-list">
+            <div>
+              <h3>Address</h3>
               <p className="flex items-start gap-3">
                 <MapPin className="mt-1 size-6 shrink-0 text-primary" aria-hidden="true" />
                 <span className="min-w-0 break-words">{settings.address}</span>
               </p>
+            </div>
+            <div>
+              <h3>Phone</h3>
               <a
                 className="flex items-center gap-3 font-normal text-ink-soft"
                 href={`tel:${phoneDigits(COMPANY.phone)}`}
@@ -54,6 +65,9 @@ function ContactPage() {
                 <Phone className="size-6 shrink-0 text-primary" aria-hidden="true" />
                 <span className="min-w-0 break-words">{COMPANY.phone}</span>
               </a>
+            </div>
+            <div>
+              <h3>Email</h3>
               {settings.email ? (
                 <a className="flex items-center gap-3 font-normal text-ink-soft" href={`mailto:${settings.email}`}>
                   <Mail className="size-6 shrink-0 text-primary" aria-hidden="true" />
@@ -65,24 +79,24 @@ function ContactPage() {
                   <span className="min-w-0 break-words">Email address not published yet.</span>
                 </p>
               )}
-              <a
-                className="inline-flex items-center gap-2 pt-1 font-normal text-ink-soft underline"
-                href={directionsUrl}
-                target="_blank"
-                rel="noreferrer"
-              >
-                <MapPin className="size-5 shrink-0 text-primary" aria-hidden="true" />
-                Open map
-              </a>
             </div>
+            <a
+              className="contact-directions-link"
+              href={directionsUrl}
+              target="_blank"
+              rel="noreferrer"
+            >
+              <MapPin className="size-5 shrink-0" aria-hidden="true" />
+              Get directions
+            </a>
           </div>
-          <MapEmbed
-            address={settings.address}
-            className="contact-map-panel"
-            title={`Map showing Grandeur Constructions at ${settings.address}`}
-          />
-        </section>
-      </div>
+        </div>
+        <MapEmbed
+          address={settings.address}
+          className="contact-map-panel"
+          title={`Map showing Grandeur Constructions at ${settings.address}`}
+        />
+      </section>
     </>
   );
 }
