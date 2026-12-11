@@ -32,7 +32,6 @@ export const PROJECT_CATEGORIES = [
 
 export const PROJECT_STATUSES = [
   ["completed", "Completed"],
-  ["ongoing", "Ongoing"],
   ["design", "Design / concept"],
 ] as const;
 

@@ -14,7 +14,6 @@ function OverviewPage() {
   if (!data.ok) return <p className="text-danger">{data.message}</p>;
   const cards = [
     ["Projects", data.stats.projects],
-    ["Ongoing", data.stats.ongoing],
     ["Enquiries", data.stats.enquiries],
     ["New enquiries", data.stats.newEnquiries],
     ["Consultations", data.stats.consultations],

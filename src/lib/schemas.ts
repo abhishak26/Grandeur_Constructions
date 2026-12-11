@@ -84,7 +84,7 @@ export const projectSchema = z.object({
     "other",
   ]),
   description: z.string().trim().min(10).max(8000),
-  status: z.enum(["completed", "ongoing", "design"]),
+  status: z.enum(["completed", "design"]),
   progress: z.string().trim().max(3).optional().default(""),
   completionDate: z
     .string()

@@ -6,7 +6,9 @@ export const Route = createFileRoute("/_site/")({
   loader: () => getHome(),
   head: ({ loaderData }) => ({
     meta: [
-      { title: loaderData?.settings.seoTitle || "Grandeur Constructions | Building Trust. Creating Legacies." },
+      {
+        title: loaderData?.settings.seoTitle || "Grandeur Constructions | Building Trust. Creating Legacies.",
+      },
       {
         name: "description",
         content:

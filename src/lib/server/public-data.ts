@@ -129,7 +129,7 @@ export async function loadChrome() {
 
 export async function loadHome() {
   const sql = await db();
-  const [settings, homeRows, slides, services, principles, faqs, steps, featured, ongoing, designs, testimonials, team] =
+  const [settings, homeRows, slides, services, principles, faqs, steps, featured, designs, testimonials, team] =
     await Promise.all([
       settingsRow(),
       sql<Record<string, unknown>>`select * from homepage_content where id = 1`,
@@ -147,13 +147,12 @@ export async function loadHome() {
         select step_number, title, body from process_steps order by sort_order asc, id asc
       `,
       attachProjects(
-        `where published = true and featured = true order by featured_order asc, updated_at desc limit 6`,
+        `where published = true and status in ('completed', 'design') and featured = true
+         order by featured_order asc, updated_at desc limit 6`,
       ),
       attachProjects(
-        `where published = true and status = 'ongoing' order by updated_at desc limit 6`,
-      ),
-      attachProjects(
-        `where published = true and (status = 'design' or category in ('architectural', 'interior'))
+        `where published = true and status in ('completed', 'design')
+         and (status = 'design' or category in ('architectural', 'interior'))
          order by updated_at desc limit 6`,
       ),
       sql<Record<string, unknown>>`
@@ -181,7 +180,6 @@ export async function loadHome() {
       body: str(row.body),
     })),
     featured,
-    ongoing,
     designs,
     testimonials: testimonials.map((row) => ({
       quote: str(row.quote),
@@ -226,7 +224,8 @@ export async function loadService(slug: string) {
 export async function loadProjects() {
   const chrome = await loadChrome();
   const projects = await attachProjects(
-    `where published = true order by featured desc, featured_order asc, updated_at desc`,
+    `where published = true and status in ('completed', 'design')
+     order by featured desc, featured_order asc, updated_at desc`,
   );
   return { ...chrome, projects };
 }
@@ -238,7 +237,7 @@ export async function loadProject(slug: string) {
            completion_date::text as completion_date, featured, featured_order, published,
            to_char(updated_at at time zone 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS"Z"') as updated_at
     from projects
-    where published = true and slug = ${slug}
+    where published = true and status in ('completed', 'design') and slug = ${slug}
     limit 1
   `;
   const mapped = await mapProjectRows(rows);
@@ -343,7 +342,7 @@ export async function loadSitemap() {
   const sql = await db();
   const [services, projects, posts, settings] = await Promise.all([
     sql<{ slug: string }>`select slug from services where published = true`,
-    sql<{ slug: string }>`select slug from projects where published = true`,
+    sql<{ slug: string }>`select slug from projects where published = true and status in ('completed', 'design')`,
     sql<{ slug: string }>`select slug from blog_posts where status = 'published'`,
     settingsRow(),
   ]);

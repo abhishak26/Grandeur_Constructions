@@ -43,16 +43,13 @@ function ServicePage() {
           <RichText text={service.description} className="mt-6" />
           <div className="mt-8 flex flex-wrap gap-3">
             <Button to="/contact">Get a Quote</Button>
-            <Button to="/consultation" variant="ghost">
-              Get a Quote
-            </Button>
           </div>
         </div>
         {service.imageUrl ? (
           <img
             src={service.imageUrl}
             alt={service.imageAlt ?? ""}
-            className="w-full rounded-3xl object-cover lg:col-span-6"
+            className="aspect-[4/3] w-full max-h-[34rem] rounded-3xl object-cover lg:col-span-6"
           />
         ) : null}
       </div>

@@ -3,18 +3,15 @@ import * as Accordion from "@radix-ui/react-accordion";
 import {
   ArrowUpRight,
   ChevronDown,
-  Mail,
-  MapPin,
-  Phone,
+  ChevronLeft,
+  ChevronRight,
+  X,
 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { useReducedMotion } from "framer-motion";
-import { Button, EmptyState, Highlight } from "@/components/site/bits";
+import { Button, EmptyState } from "@/components/site/bits";
 import { EnquiryForm } from "@/components/site/forms";
-import { MapEmbed } from "@/components/site/map-embed";
 import { COMPANY } from "@/lib/company";
-import { phoneDigits, track } from "@/lib/format";
-import { getGoogleMapsSearchUrl } from "@/lib/maps";
 import type { getHome } from "@/lib/public.functions";
 
 type HomeData = Awaited<ReturnType<typeof getHome>>;
@@ -126,49 +123,18 @@ function HeroMedia({
           }}
         />
       ))}
-      <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-secondary/80 via-secondary/35 to-secondary/10" />
+      <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-secondary/70 via-secondary/55 to-secondary/40" />
       <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-secondary/35 via-transparent to-transparent" />
-      {frames.length > 1 ? (
-        <div className="pointer-events-auto absolute bottom-4 left-4 z-20 flex gap-2">
-          {frames.map((slide, slideIndex) => (
-            <button
-              key={slide.imageUrl}
-              type="button"
-              aria-label={`Show photograph ${slideIndex + 1}`}
-              aria-current={slideIndex === index}
-              className={`h-2.5 w-8 rounded-full transition-colors duration-300 ease-in-out ${
-                slideIndex === index ? "bg-primary" : "bg-background/70"
-              }`}
-              onClick={() => onIndexChange(slideIndex)}
-            />
-          ))}
-        </div>
-      ) : null}
     </div>
   );
 }
 
 const HERO_SLIDE_COPY = [
-  {
-    heading: "Build the home you've been imagining",
-    highlight: "home you've been imagining",
-  },
-  {
-    heading: "Make your business stand out",
-    highlight: "business stand out",
-  },
-  {
-    heading: "Turn your vision into a space you'll love",
-    highlight: "space you'll love",
-  },
-  {
-    heading: "Create interiors that feel like you",
-    highlight: "interiors that feel like you",
-  },
-  {
-    heading: "Give your business a better space",
-    highlight: "business a better space",
-  },
+  { heading: "Build the home you've been imagining" },
+  { heading: "Make your business stand out" },
+  { heading: "Turn your vision into a space you'll love" },
+  { heading: "Create interiors that feel like you" },
+  { heading: "Give your business a better space" },
 ] as const;
 
 const PARTNER_LOGOS = [
@@ -265,10 +231,8 @@ const PROCESS_STEP_VISUALS = [
 
 function ProcessScrollSection({
   steps,
-  constructionImage,
 }: {
   steps: HomeData["steps"];
-  constructionImage?: ProcessVisual;
 }) {
   const sectionRef = useRef<HTMLElement>(null);
   const pinRef = useRef<HTMLDivElement>(null);
@@ -351,9 +315,7 @@ function ProcessScrollSection({
               </div>
               <ol className="process-scroll-list">
                 {steps.map((step, index) => {
-                  const visual = index === 4 && constructionImage
-                    ? constructionImage
-                    : PROCESS_STEP_VISUALS[index % PROCESS_STEP_VISUALS.length];
+                  const visual = PROCESS_STEP_VISUALS[index % PROCESS_STEP_VISUALS.length];
 
                   return (
                     <li
@@ -391,16 +353,76 @@ function ProcessScrollSection({
 
 export function HomeView({ data }: { data: HomeData }) {
   const { settings, home, services } = data;
-  const directionsUrl = getGoogleMapsSearchUrl(settings.address);
-  const ongoingProjects = data.ongoing.flatMap((project) => {
-    const image = project.images[0];
-    return image?.url ? [{ project, image }] : [];
-  });
-  const constructionImage = ongoingProjects[0]?.image;
   const [heroSlideIndex, setHeroSlideIndex] = useState(0);
   const [activeServiceIndex, setActiveServiceIndex] = useState(0);
   const [hoveredServiceIndex, setHoveredServiceIndex] = useState<number | null>(null);
+  const [activeGallery, setActiveGallery] = useState<{
+    kind: "projects" | "completed";
+    index: number;
+  } | null>(null);
+  const completedGalleryDialogRef = useRef<HTMLDialogElement | null>(null);
+  const completedGalleryTriggerRef = useRef<HTMLButtonElement | null>(null);
+  const completedGalleryCloseRef = useRef<HTMLButtonElement | null>(null);
+  const completedGallerySwipeStartRef = useRef<{ x: number; y: number } | null>(null);
+  const projectGalleryImages = OUR_PROJECTS;
+  const projectTiles = OUR_PROJECTS.map((project, galleryIndex) => ({ project, galleryIndex }));
+  const activeGalleryImages =
+    activeGallery?.kind === "projects" ? projectGalleryImages : COMPLETED_PROJECT_IMAGES;
+  const isGalleryOpen = activeGallery !== null;
   const heroCopy = HERO_SLIDE_COPY[heroSlideIndex] ?? HERO_SLIDE_COPY[0];
+
+  useEffect(() => {
+    if (!isGalleryOpen) return;
+    const dialog = completedGalleryDialogRef.current;
+    if (dialog && !dialog.open) {
+      dialog.showModal();
+      completedGalleryCloseRef.current?.focus();
+    }
+    document.documentElement.classList.add("completed-gallery-lightbox-open");
+    document.body.classList.add("completed-gallery-lightbox-open");
+
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "ArrowRight") {
+        setActiveGallery((gallery) =>
+          gallery === null
+            ? null
+            : { ...gallery, index: (gallery.index + 1) % activeGalleryImages.length },
+        );
+      } else if (event.key === "ArrowLeft") {
+        setActiveGallery((gallery) =>
+          gallery === null
+            ? null
+            : {
+                ...gallery,
+                index: (gallery.index - 1 + activeGalleryImages.length) % activeGalleryImages.length,
+              },
+        );
+      }
+    };
+
+    document.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.removeEventListener("keydown", onKeyDown);
+      document.documentElement.classList.remove("completed-gallery-lightbox-open");
+      document.body.classList.remove("completed-gallery-lightbox-open");
+    };
+  }, [isGalleryOpen]);
+
+  function closeCompletedGallery() {
+    setActiveGallery(null);
+    window.requestAnimationFrame(() => completedGalleryTriggerRef.current?.focus());
+  }
+
+  function changeCompletedImage(direction: number) {
+    setActiveGallery((gallery) =>
+      gallery === null
+        ? null
+        : {
+            ...gallery,
+            index: (gallery.index + direction + activeGalleryImages.length) % activeGalleryImages.length,
+          },
+    );
+  }
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "GeneralContractor",
@@ -427,12 +449,12 @@ export function HomeView({ data }: { data: HomeData }) {
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
       <section className="hero-carousel relative overflow-hidden bg-secondary text-background">
         <HeroMedia slides={data.slides} index={heroSlideIndex} onIndexChange={setHeroSlideIndex} />
-        <div className="hero-carousel-content relative mx-auto flex max-w-7xl items-center px-5 py-16 md:px-8">
-          <div className="max-w-2xl">
-            <h1 key={heroSlideIndex} className="hero-slide-copy font-display text-4xl leading-tight md:text-6xl">
-              <Highlight text={heroCopy.heading} highlight={heroCopy.highlight} />
+        <div className="hero-carousel-content relative mx-auto flex w-full items-center justify-center px-5 py-16 md:px-8">
+          <div className="w-full text-center">
+            <h1 key={heroSlideIndex} className="hero-slide-copy w-full font-display text-4xl leading-tight text-background md:text-6xl">
+              {heroCopy.heading}
             </h1>
-            <div className="mt-8 flex flex-wrap gap-3">
+            <div className="mt-8 flex flex-wrap justify-center gap-3">
               <Button to={home.primaryCtaHref}>{home.primaryCtaText}</Button>
               <Button to={home.secondaryCtaHref} variant="ghost">
                 {home.secondaryCtaText}
@@ -509,14 +531,24 @@ export function HomeView({ data }: { data: HomeData }) {
         <header className="completed-gallery-header">
           <h2 id="our-projects-title">Our projects</h2>
         </header>
-        <div className="completed-gallery-grid our-projects-grid">
-          {OUR_PROJECTS.map((project) => (
-            <figure className="completed-gallery-tile" key={project.src}>
+        <div className="completed-gallery-grid home-our-projects-grid">
+          {projectTiles.map(({ project, galleryIndex }) => (
+            <button
+              type="button"
+              className="completed-gallery-tile"
+              key={project.src}
+              aria-label={`Open project photo ${galleryIndex + 1}: ${project.alt}`}
+              onClick={(event) => {
+                completedGalleryTriggerRef.current = event.currentTarget;
+                setActiveGallery({ kind: "projects", index: galleryIndex });
+                window.requestAnimationFrame(() => completedGalleryCloseRef.current?.focus());
+              }}
+            >
               <img src={project.src} alt={project.alt} loading="lazy" />
               <div className="completed-gallery-watermark" aria-hidden="true">
                 <span>Grandeur Constructions</span>
               </div>
-            </figure>
+            </button>
           ))}
         </div>
       </section>
@@ -527,63 +559,103 @@ export function HomeView({ data }: { data: HomeData }) {
         </header>
         <div className="completed-gallery-grid">
           {COMPLETED_PROJECT_IMAGES.map((image, index) => (
-            <figure className="completed-gallery-tile" key={image.src}>
+            <button
+              type="button"
+              className="completed-gallery-tile"
+              key={image.src}
+              aria-label={`Open photo ${index + 1}: ${image.alt}`}
+              onClick={(event) => {
+                completedGalleryTriggerRef.current = event.currentTarget;
+                setActiveGallery({ kind: "completed", index });
+                window.requestAnimationFrame(() => completedGalleryCloseRef.current?.focus());
+              }}
+            >
               <img src={image.src} alt={image.alt} loading={index < 4 ? "eager" : "lazy"} />
               <div className="completed-gallery-watermark" aria-hidden="true">
                 <span>Grandeur Constructions</span>
               </div>
-            </figure>
+            </button>
           ))}
         </div>
       </section>
 
-      <section className="bg-surface pt-12 md:pt-14" aria-labelledby="ongoing-projects-title">
-        <header className="completed-gallery-header">
-          <h2 id="ongoing-projects-title">Ongoing projects</h2>
-        </header>
-        {ongoingProjects.length ? (
-          <ul className="completed-gallery-grid ongoing-gallery-grid">
-            {ongoingProjects.map(({ project, image }) => (
-              <li key={project.id}>
-                <Link
-                  to="/projects/$slug"
-                  params={{ slug: project.slug }}
-                  className="completed-gallery-tile block"
-                  aria-label={image.alt ?? `${project.name} project photograph`}
-                >
-                  <img
-                    src={image.url}
-                    alt={image.alt ?? `${project.name} project photograph`}
-                    loading="lazy"
-                  />
-                  <div className="completed-gallery-watermark" aria-hidden="true">
-                    <span>Grandeur Constructions</span>
-                  </div>
-                </Link>
-              </li>
-            ))}
-          </ul>
-        ) : (
-          <EmptyState
-            title="No ongoing project photos"
-            body="Ongoing site images will appear here when they are available."
-          />
-        )}
-        <div className="flex justify-center px-5 py-5 md:px-8">
-          <Button to="/projects" variant="dark">View all projects</Button>
-        </div>
-      </section>
+      {activeGallery !== null ? (
+        <dialog
+          ref={completedGalleryDialogRef}
+          className="completed-gallery-lightbox"
+          aria-label={activeGallery.kind === "projects" ? "Project photos" : "Completed site photos"}
+          onClick={(event) => {
+            if (event.target === event.currentTarget) closeCompletedGallery();
+          }}
+          onCancel={(event) => {
+            event.preventDefault();
+            closeCompletedGallery();
+          }}
+        >
+          <section className="completed-gallery-lightbox-content">
+            <header className="completed-gallery-lightbox-header">
+              <p>{activeGalleryImages[activeGallery.index].alt}</p>
+              <button
+                type="button"
+                ref={completedGalleryCloseRef}
+                className="completed-gallery-lightbox-control"
+                aria-label="Close photo viewer"
+                onClick={closeCompletedGallery}
+              >
+                <X aria-hidden="true" />
+              </button>
+            </header>
+            <div className="completed-gallery-lightbox-stage">
+              <button
+                type="button"
+                className="completed-gallery-lightbox-control"
+                aria-label="Previous photo"
+                onClick={() => changeCompletedImage(-1)}
+              >
+                <ChevronLeft aria-hidden="true" />
+              </button>
+              <div
+                className="completed-gallery-lightbox-media"
+                onPointerDown={(event) => {
+                  completedGallerySwipeStartRef.current = { x: event.clientX, y: event.clientY };
+                }}
+                onPointerUp={(event) => {
+                  const start = completedGallerySwipeStartRef.current;
+                  completedGallerySwipeStartRef.current = null;
+                  if (!start) return;
+                  const deltaX = event.clientX - start.x;
+                  const deltaY = event.clientY - start.y;
+                  if (Math.abs(deltaX) > 48 && Math.abs(deltaX) > Math.abs(deltaY) * 1.25) {
+                    changeCompletedImage(deltaX < 0 ? 1 : -1);
+                  }
+                }}
+                onPointerCancel={() => {
+                  completedGallerySwipeStartRef.current = null;
+                }}
+              >
+                <img
+                  src={activeGalleryImages[activeGallery.index].src}
+                  alt={activeGalleryImages[activeGallery.index].alt}
+                />
+              </div>
+              <button
+                type="button"
+                className="completed-gallery-lightbox-control"
+                aria-label="Next photo"
+                onClick={() => changeCompletedImage(1)}
+              >
+                <ChevronRight aria-hidden="true" />
+              </button>
+            </div>
+            <p className="completed-gallery-lightbox-counter" aria-live="polite">
+              {activeGallery.index + 1} / {activeGalleryImages.length}
+            </p>
+          </section>
+        </dialog>
+      ) : null}
 
       <ProcessScrollSection
         steps={data.steps}
-        constructionImage={
-          constructionImage
-            ? {
-                src: constructionImage.url,
-                alt: constructionImage.alt ?? "A Grandeur project under construction.",
-              }
-            : undefined
-        }
       />
 
       <section className="bg-surface">
@@ -602,15 +674,6 @@ export function HomeView({ data }: { data: HomeData }) {
         </div>
       </section>
 
-      <section className="consultation-strip">
-        <div className="consultation-strip-content">
-          <h2>Start your project.</h2>
-          <Button to="/consultation" variant="primary">
-            Get free consultation <ArrowUpRight aria-hidden="true" />
-          </Button>
-        </div>
-      </section>
-
       <PartnerLogoMarquee />
 
       <section className="mx-auto max-w-6xl px-5 py-12 md:px-8 md:py-14">
@@ -625,57 +688,13 @@ export function HomeView({ data }: { data: HomeData }) {
                 </Accordion.Trigger>
               </Accordion.Header>
               <Accordion.Content className="faq-content overflow-hidden text-ink-soft">
-                <div className="pb-5 text-center leading-relaxed">{faq.answer}</div>
+                <div className="pb-5 text-left leading-relaxed">{faq.answer}</div>
               </Accordion.Content>
             </Accordion.Item>
           ))}
         </Accordion.Root>
       </section>
 
-      <section className="bg-background" id="contact" aria-label="Contact the studio">
-        <div className="home-contact-layout">
-          <div className="home-contact-details">
-            <h2 className="home-contact-heading font-display text-3xl font-bold text-secondary md:text-5xl">Contact</h2>
-            <div className="home-contact-info-list">
-              <p className="flex items-start gap-3">
-                <MapPin className="mt-1 size-6 shrink-0 text-primary" aria-hidden="true" />
-                <span className="min-w-0 break-words">{settings.address}</span>
-              </p>
-              <a
-                className="flex items-center gap-3 font-normal text-ink-soft"
-                href={`tel:${phoneDigits(COMPANY.phone)}`}
-                onClick={() => track("phone_click", { location: "home" })}
-              >
-                <Phone className="size-6 shrink-0 text-primary" aria-hidden="true" />
-                <span className="min-w-0 break-words">{COMPANY.phone}</span>
-              </a>
-              {settings.email ? (
-                <a className="flex items-center gap-3 font-normal text-ink-soft" href={`mailto:${settings.email}`}>
-                  <Mail className="size-6 shrink-0 text-primary" aria-hidden="true" />
-                  <span className="min-w-0 break-words">{settings.email}</span>
-                </a>
-              ) : (
-                <p className="flex items-center gap-3">
-                  <Mail className="size-6 shrink-0 text-primary" aria-hidden="true" />
-                  <span className="min-w-0 break-words">Email address not published yet.</span>
-                </p>
-              )}
-              <a className="inline-flex items-center gap-2 font-normal text-ink-soft underline" href={directionsUrl} target="_blank" rel="noreferrer">
-                <MapPin className="size-5 shrink-0 text-primary" aria-hidden="true" />
-                Open map
-              </a>
-            </div>
-          </div>
-          <MapEmbed
-            address={settings.address}
-            className="home-contact-map-panel"
-            title={`Map showing Grandeur Constructions at ${settings.address}`}
-          />
-          <div className="home-contact-form">
-            <EnquiryForm />
-          </div>
-        </div>
-      </section>
     </div>
   );
 }

@@ -47,7 +47,6 @@ export async function overview() {
   const sql = await db();
   const counts = await sql<{
     projects: number;
-    ongoing: number;
     enquiries: number;
     new_enquiries: number;
     consultations: number;
@@ -55,8 +54,7 @@ export async function overview() {
     testimonials: number;
   }>`
     select
-      (select count(*)::int from projects) as projects,
-      (select count(*)::int from projects where status = 'ongoing') as ongoing,
+      (select count(*)::int from projects where status in ('completed', 'design')) as projects,
       (select count(*)::int from enquiries) as enquiries,
       (select count(*)::int from enquiries where status = 'new') as new_enquiries,
       (select count(*)::int from consultation_requests) as consultations,
@@ -78,7 +76,6 @@ export async function overview() {
     ok: true as const,
     stats: {
       projects: num(row?.projects),
-      ongoing: num(row?.ongoing),
       enquiries: num(row?.enquiries),
       newEnquiries: num(row?.new_enquiries),
       consultations: num(row?.consultations),
@@ -127,7 +124,7 @@ export async function listProjects() {
   if (!isAdmin(admin)) return admin;
   const sql = await db();
   const rows = await sql.query<Record<string, unknown>>(
-    `select ${PROJECT_LIST} from projects order by updated_at desc`,
+    `select ${PROJECT_LIST} from projects where status in ('completed', 'design') order by updated_at desc`,
   );
   const images = await imagesByProject();
   return { ok: true as const, projects: rows.map((row) => mapProject(row, images.get(str(row.id)) ?? [])) };
@@ -158,7 +155,10 @@ export async function getProject(id: string) {
     };
   }
   const sql = await db();
-  const rows = await sql.query<Record<string, unknown>>(`select ${PROJECT_LIST} from projects where id = $1`, [id]);
+  const rows = await sql.query<Record<string, unknown>>(
+    `select ${PROJECT_LIST} from projects where id = $1 and status in ('completed', 'design')`,
+    [id],
+  );
   const row = rows[0];
   if (!row) return { ok: false as const, message: "Project not found." };
   const images = await imagesByProject([id]);
