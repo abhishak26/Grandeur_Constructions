@@ -1,8 +1,5 @@
-import { useEffect, useState } from "react";
-import { MessageCircle, Phone, Send } from "lucide-react";
 import { Link } from "@tanstack/react-router";
 import { BlogLeadForm } from "@/components/site/forms";
-import { phoneDigits, track } from "@/lib/format";
 
 export type BlogPostSummary = {
   slug: string;
@@ -85,48 +82,3 @@ export function BlogEnquiryStrip() {
   );
 }
 
-export function BlogActionDock() {
-  const [hidden, setHidden] = useState(false);
-
-  useEffect(() => {
-    const targets = [
-      document.querySelector(".blog-connect-card"),
-      document.querySelector("#blog-enquiry"),
-      document.querySelector("footer"),
-    ].filter((target): target is Element => target instanceof Element);
-    if (!targets.length || !("IntersectionObserver" in window)) return;
-    const observer = new IntersectionObserver(
-      () =>
-        setHidden(
-          targets.some((target) => {
-            const rect = target.getBoundingClientRect();
-            return rect.top < window.innerHeight && rect.bottom > 0;
-          }),
-        ),
-      { threshold: 0.05 },
-    );
-    targets.forEach((target) => observer.observe(target));
-    return () => observer.disconnect();
-  }, []);
-
-  if (hidden) return null;
-  return (
-    <nav className="blog-action-dock" aria-label="Quick contact">
-      <a href="#blog-enquiry" aria-label="Open enquiry form" title="Enquiry form">
-        <Send aria-hidden="true" />
-      </a>
-      <a href={`tel:${phoneDigits("+91 98408 22267")}`} aria-label="Call Grandeur Constructions" title="Call">
-        <Phone aria-hidden="true" />
-      </a>
-      <a
-        href="https://wa.me/919840822267"
-        aria-label="Message Grandeur Constructions on WhatsApp"
-        title="WhatsApp"
-        rel="noreferrer"
-        onClick={() => track("whatsapp_click", { location: "blog_dock" })}
-      >
-        <MessageCircle aria-hidden="true" />
-      </a>
-    </nav>
-  );
-}

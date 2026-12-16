@@ -1,4 +1,4 @@
-import { Link } from "@tanstack/react-router";
+import { Link, useRouterState } from "@tanstack/react-router";
 import { Building2, Menu, MessageCircle, PhoneCall, X } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Button } from "@/components/site/bits";
@@ -9,20 +9,26 @@ const LINKS = [
   ["/about", "About Us"],
   ["/services", "Services"],
   ["/projects", "Projects"],
-  ["/team", "Our Team"],
+  ["/gallery", "Gallery"],
+  ["/team", "Team"],
   ["/blog", "Blog"],
-  ["/contact", "Contact Us"],
+  ["/contact", "Contact"],
 ] as const;
 
 export function Header() {
   const [open, setOpen] = useState(false);
   const [desktopHeaderVisible, setDesktopHeaderVisible] = useState(true);
+  const pathname = useRouterState({ select: (state) => state.location.pathname });
+
+  useEffect(() => {
+    setOpen(false);
+  }, [pathname]);
 
   useEffect(() => {
     let previousScrollY = window.scrollY;
     const handleScroll = () => {
       const currentScrollY = window.scrollY;
-      if (currentScrollY <= 8) {
+      if (open || currentScrollY <= 8) {
         setDesktopHeaderVisible(true);
       } else if (currentScrollY > previousScrollY + 4) {
         setDesktopHeaderVisible(false);
@@ -34,90 +40,139 @@ export function Header() {
 
     window.addEventListener("scroll", handleScroll, { passive: true });
     return () => window.removeEventListener("scroll", handleScroll);
-  }, []);
+  }, [open]);
+
+  function toggleMenu() {
+    setDesktopHeaderVisible(true);
+    setOpen((value) => !value);
+  }
 
   return (
     <>
       <header
-        className={`site-header sticky top-0 z-40 bg-background/90 backdrop-blur ${
+        className={`site-header sticky top-0 z-40 bg-background/90 backdrop-blur relative ${
           desktopHeaderVisible ? "" : "desktop-header-hidden"
         }`}
       >
-      <Link to="/" className="mobile-header-notch lg:hidden" onClick={() => setOpen(false)}>
-        <img src="/media/grandeur-logo.png" alt="Grandeur Constructions" />
-      </Link>
-      <div className="desktop-header-inner hidden items-center lg:flex">
-        <nav className="desktop-primary-nav desktop-primary-nav-left" aria-label="Primary">
-          {LINKS.slice(0, 4).map(([to, label]) => (
-            <Link
-              key={to}
-              to={to}
-              className="desktop-primary-link"
-              activeOptions={{ exact: to === "/" }}
-              activeProps={{ className: "desktop-primary-link desktop-primary-link-active" }}
-            >
-              {label}
-            </Link>
-          ))}
-        </nav>
-        <nav className="desktop-primary-nav desktop-primary-nav-right" aria-label="Primary">
-          {LINKS.slice(4).map(([to, label]) => (
-            <Link
-              key={to}
-              to={to}
-              className="desktop-primary-link"
-              activeOptions={{ exact: to === "/" }}
-              activeProps={{ className: "desktop-primary-link desktop-primary-link-active" }}
-            >
-              {label}
-            </Link>
-          ))}
-        </nav>
-        <div className="desktop-header-actions">
-          <a
-            href={`tel:${COMPANY.phone.replace(/[^\d+]/g, "")}`}
-            className="desktop-header-call"
-            aria-label={`Call ${COMPANY.name} at ${COMPANY.phone}`}
-          >
-            <PhoneCall aria-hidden="true" />
-            <span>{COMPANY.phone}</span>
-          </a>
-          <div className="desktop-header-cta">
-            <Button to="/contact">Get a Quote</Button>
-          </div>
-        </div>
-        <Link to="/" className="desktop-header-notch" aria-label="Grandeur Constructions home" onClick={() => setOpen(false)}>
+        <button
+          type="button"
+          className="site-menu-toggle site-menu-toggle-mobile"
+          aria-label={open ? "Close navigation menu" : "Open navigation menu"}
+          aria-expanded={open}
+          aria-controls="site-navigation"
+          onClick={toggleMenu}
+        >
+          {open ? <X aria-hidden="true" /> : <Menu aria-hidden="true" />}
+        </button>
+        <Link to="/" className="mobile-header-logo lg:hidden" onClick={() => setOpen(false)}>
           <img src="/media/grandeur-logo.png" alt="Grandeur Constructions" />
         </Link>
-      </div>
-      </header>
-      {open ? (
-        <nav
-          id="mobile-nav"
-          className={`mobile-nav-panel border-t border-line bg-background px-5 py-4 lg:hidden ${
-            desktopHeaderVisible ? "" : "mobile-nav-panel-header-hidden"
-          }`}
-          aria-label="Mobile"
-        >
-          <ul className="space-y-1">
-            {LINKS.map(([to, label]) => (
-              <li key={to}>
+        <div className="desktop-header-inner hidden items-center lg:flex">
+          <nav className="desktop-primary-nav desktop-primary-nav-left" aria-label="Primary">
+            {LINKS.slice(0, 4).map(([to, label]) => (
+              <Link
+                key={to}
+                to={to}
+                className="desktop-primary-link"
+                activeOptions={{ exact: to === "/" }}
+                activeProps={{ className: "desktop-primary-link desktop-primary-link-active" }}
+              >
+                {label}
+              </Link>
+            ))}
+          </nav>
+          <Link to="/" className="desktop-header-logo" aria-label="Grandeur Constructions home" onClick={() => setOpen(false)}>
+            <img src="/media/grandeur-logo.png" alt="Grandeur Constructions" />
+          </Link>
+          <div className="desktop-header-right">
+            <nav className="desktop-primary-nav desktop-primary-nav-right" aria-label="Primary">
+              {LINKS.slice(4).map(([to, label]) => (
                 <Link
+                  key={to}
                   to={to}
-                  className="block rounded-xl px-3 py-3 text-base text-secondary hover:bg-surface"
-                  onClick={() => setOpen(false)}
+                  className="desktop-primary-link"
+                  activeOptions={{ exact: to === "/" }}
+                  activeProps={{ className: "desktop-primary-link desktop-primary-link-active" }}
                 >
                   {label}
                 </Link>
-              </li>
-            ))}
-          </ul>
-          <div className="mt-3">
-            <Button to="/contact" className="w-full">
-              Get a Quote
-            </Button>
+              ))}
+            </nav>
+            <div className="desktop-header-actions">
+              <a
+                href={`tel:${COMPANY.phone.replace(/[^\d+]/g, "")}`}
+                className="desktop-header-call"
+                aria-label={`Call ${COMPANY.name} at ${COMPANY.phone}`}
+              >
+                <PhoneCall aria-hidden="true" />
+                <span>{COMPANY.phone}</span>
+              </a>
+              <div className="desktop-header-cta">
+                <Button to="/contact">Get a Quote</Button>
+              </div>
+              <button
+                type="button"
+                className="site-menu-toggle site-menu-toggle-desktop"
+                aria-label={open ? "Close navigation menu" : "Open navigation menu"}
+                aria-expanded={open}
+                aria-controls="site-navigation"
+                onClick={toggleMenu}
+              >
+                {open ? <X aria-hidden="true" /> : <Menu aria-hidden="true" />}
+              </button>
+            </div>
           </div>
-        </nav>
+        </div>
+      </header>
+      {open ? (
+        <>
+          <button
+            type="button"
+            className="site-nav-backdrop"
+            aria-label="Close navigation menu"
+            onClick={() => setOpen(false)}
+          />
+          <nav
+            id="site-navigation"
+            className="site-nav-panel bg-background px-5 py-4"
+            aria-label="Main navigation"
+          >
+            <div className="site-nav-drawer-header">
+              <Link to="/" className="site-nav-drawer-logo" aria-label="Grandeur Constructions home" onClick={() => setOpen(false)}>
+                <img src="/media/grandeur-logo.png" alt="Grandeur Constructions" />
+              </Link>
+              <button
+                type="button"
+                aria-label="Close navigation menu"
+                onClick={() => setOpen(false)}
+              >
+                <X aria-hidden="true" />
+              </button>
+            </div>
+            <ul className="space-y-1">
+              {LINKS.map(([to, label]) => (
+                <li key={to}>
+                  <Link
+                    to={to}
+                    className="block rounded-xl px-3 py-3 text-base text-secondary hover:bg-surface"
+                    activeOptions={{ exact: to === "/" }}
+                    activeProps={{
+                      className: "block rounded-xl bg-surface px-3 py-3 text-base font-semibold text-secondary",
+                    }}
+                    onClick={() => setOpen(false)}
+                  >
+                    {label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+            <div className="mt-3">
+              <Button to="/contact" className="w-full">
+                Get a Quote
+              </Button>
+            </div>
+          </nav>
+        </>
       ) : null}
       <nav className="mobile-bottom-nav lg:hidden" aria-label="Mobile quick actions">
         <a
@@ -136,19 +191,6 @@ export function Header() {
           <Building2 aria-hidden="true" />
           <span>Projects</span>
         </Link>
-        <button
-          type="button"
-          className="mobile-bottom-nav-item mobile-bottom-nav-menu"
-          aria-expanded={open}
-          aria-controls="mobile-nav"
-          onClick={() => {
-            setDesktopHeaderVisible(true);
-            setOpen((value) => !value);
-          }}
-        >
-          {open ? <X aria-hidden="true" /> : <Menu aria-hidden="true" />}
-          <span>Menu</span>
-        </button>
       </nav>
     </>
   );

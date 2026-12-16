@@ -5,7 +5,7 @@ import { getAdminHomepage, saveAdminHomepage } from "@/lib/admin.functions";
 
 export const Route = createFileRoute("/admin/homepage")({
   loader: () => getAdminHomepage(),
-  head: () => ({ meta: [{ title: "Homepage · Studio desk" }] }),
+  head: () => ({ meta: [{ title: "Homepage · Office desk" }] }),
   component: HomepageAdmin,
 });
 

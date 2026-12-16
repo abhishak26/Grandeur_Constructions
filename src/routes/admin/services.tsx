@@ -6,7 +6,7 @@ import { deleteAdminService, getAdminServices, reorderAdminServices, saveAdminSe
 
 export const Route = createFileRoute("/admin/services")({
   loader: () => getAdminServices(),
-  head: () => ({ meta: [{ title: "Services · Studio desk" }] }),
+  head: () => ({ meta: [{ title: "Services · Office desk" }] }),
   component: ServicesAdmin,
 });
 

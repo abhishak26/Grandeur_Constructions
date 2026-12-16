@@ -6,7 +6,7 @@ import { getAdminEnquiries } from "@/lib/admin.functions";
 
 export const Route = createFileRoute("/admin/enquiries/")({
   loader: () => getAdminEnquiries({ data: { q: "", status: "" } }),
-  head: () => ({ meta: [{ title: "Enquiries · Studio desk" }] }),
+  head: () => ({ meta: [{ title: "Enquiries · Office desk" }] }),
   component: EnquiriesPage,
 });
 

@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
-import { BlogActionDock, BlogEnquiryStrip, BlogSidebar, formatBlogDate } from "@/components/site/blog";
+import { BlogEnquiryStrip, BlogSidebar, formatBlogDate } from "@/components/site/blog";
 import type { BlogPostSummary } from "@/components/site/blog";
 import { getPosts } from "@/lib/public.functions";
 import "@/styles/blog.css";
@@ -39,22 +39,20 @@ function BlogPage() {
     return posts.filter((post) => post.isFeatured).slice(0, 4);
   }, [posts]);
   const featuredSlugs = useMemo(() => new Set(featured.map((post) => post.slug)), [featured]);
+  const hasFilters = activeCategory !== "All Blogs" || Boolean(search.trim());
   const filteredPosts = useMemo(
     () =>
       posts.filter((post) => {
-        if (featuredSlugs.has(post.slug)) return false;
         if (activeCategory !== "All Blogs" && post.categoryName !== activeCategory) return false;
         const query = search.trim().toLowerCase();
         return !query || `${post.title} ${post.excerpt ?? ""}`.toLowerCase().includes(query);
       }),
-    [activeCategory, featuredSlugs, posts, search],
+    [activeCategory, posts, search],
   );
-  const pageCount = filteredPosts.length
-    ? Math.max(5, Math.ceil(filteredPosts.length / PAGE_SIZE))
-    : 1;
-  const gridPosts = filteredPosts.length
-    ? Array.from({ length: pageCount * PAGE_SIZE }, (_, index) => filteredPosts[index % filteredPosts.length])
-    : [];
+  const gridPosts = hasFilters
+    ? filteredPosts
+    : filteredPosts.filter((post) => !featuredSlugs.has(post.slug));
+  const pageCount = gridPosts.length ? Math.ceil(gridPosts.length / PAGE_SIZE) : 1;
   const visiblePosts = gridPosts.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
   const visiblePageCount = Math.min(pageCount, 5);
   const firstVisiblePage = Math.min(Math.max(1, page - 2), pageCount - visiblePageCount + 1);
@@ -75,6 +73,11 @@ function BlogPage() {
   function chooseCategory(category: string) {
     setActiveCategory(category);
     setPage(1);
+    if (category !== "All Blogs") {
+      window.requestAnimationFrame(() => {
+        document.getElementById("blog-results")?.scrollIntoView({ behavior: "smooth", block: "start" });
+      });
+    }
   }
 
   function chooseSearch(value: string) {
@@ -111,48 +114,56 @@ function BlogPage() {
         </nav>
 
         <main className="blog-container">
-          <div className="blog-editorial-layout">
-            <section className="blog-featured-column" aria-labelledby="latest-articles">
-              <div className="blog-section-heading">
-                <p className="blog-eyebrow">From the journal</p>
-                <h2 id="latest-articles">Latest articles</h2>
-              </div>
-              {featured.length ? (
-                <div className="blog-featured-list">
-                  {featured.map((post) => (
-                    <article className="blog-featured-card" key={post.slug}>
-                      <Link
-                        to="/blog/$slug"
-                        params={{ slug: post.slug }}
-                        className="blog-image-link"
-                        aria-label={`Read ${post.title}`}
-                      >
-                        <img src={post.featuredImage || "/media/hero-work.jpg"} alt="" />
-                      </Link>
-                      <div className="blog-card-meta">
-                        <span>{formatBlogDate(post.publishedAt)}</span>
-                      </div>
-                      <h3>
-                        <Link to="/blog/$slug" params={{ slug: post.slug }}>{post.title}</Link>
-                      </h3>
-                      <Link to="/blog/$slug" params={{ slug: post.slug }} className="blog-read-more">
-                        Read more <span aria-hidden="true">→</span>
-                      </Link>
-                    </article>
-                  ))}
+          {!hasFilters ? (
+            <div className="blog-editorial-layout">
+              <section className="blog-featured-column" aria-labelledby="latest-articles">
+                <div className="blog-section-heading">
+                  <p className="blog-eyebrow">From the journal</p>
+                  <h2 id="latest-articles">Latest articles</h2>
                 </div>
-              ) : (
-                <p className="blog-empty">Published stories will appear here soon.</p>
-              )}
-            </section>
-            <BlogSidebar posts={posts as BlogPostSummary[]} />
-          </div>
+                {featured.length ? (
+                  <div className="blog-featured-list">
+                    {featured.map((post) => (
+                      <article className="blog-featured-card" key={post.slug}>
+                        <Link
+                          to="/blog/$slug"
+                          params={{ slug: post.slug }}
+                          className="blog-image-link"
+                          aria-label={`Read ${post.title}`}
+                        >
+                          <img src={post.featuredImage || "/media/hero-work.jpg"} alt="" />
+                        </Link>
+                        <div className="blog-card-meta">
+                          <span>{formatBlogDate(post.publishedAt)}</span>
+                        </div>
+                        <h3>
+                          <Link to="/blog/$slug" params={{ slug: post.slug }}>{post.title}</Link>
+                        </h3>
+                        <Link to="/blog/$slug" params={{ slug: post.slug }} className="blog-read-more">
+                          Read more <span aria-hidden="true">→</span>
+                        </Link>
+                      </article>
+                    ))}
+                  </div>
+                ) : (
+                  <p className="blog-empty">Published stories will appear here soon.</p>
+                )}
+              </section>
+              <BlogSidebar posts={posts as BlogPostSummary[]} />
+            </div>
+          ) : null}
 
-          <section className="blog-other-section" aria-labelledby="other-blogs">
+          <section
+            id="blog-results"
+            className={hasFilters ? "blog-other-section blog-other-section-filtered" : "blog-other-section"}
+            aria-labelledby="other-blogs"
+          >
             <div className="blog-other-heading">
               <div>
                 <p className="blog-eyebrow">Explore more</p>
-                <h2 id="other-blogs">OTHER BLOGS</h2>
+                <h2 id="other-blogs">
+                  {activeCategory !== "All Blogs" ? activeCategory : search.trim() ? "SEARCH RESULTS" : "OTHER BLOGS"}
+                </h2>
               </div>
               <label className="blog-search">
                 <span className="sr-only">Search articles</span>
@@ -167,8 +178,8 @@ function BlogPage() {
             </div>
             <div className="blog-grid-state">
               <p>
-                {activeCategory === "All Blogs" ? "All categories" : activeCategory}
-                <span> · {filteredPosts.length} {filteredPosts.length === 1 ? "article" : "articles"}</span>
+                {activeCategory === "All Blogs" ? (search.trim() ? "Search results" : "All categories") : activeCategory}
+                <span> · {gridPosts.length} {gridPosts.length === 1 ? "article" : "articles"}</span>
               </p>
               {activeCategory !== "All Blogs" || search ? (
                 <button
@@ -225,7 +236,6 @@ function BlogPage() {
         </main>
         <BlogEnquiryStrip />
       </div>
-      <BlogActionDock />
     </>
   );
 }

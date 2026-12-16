@@ -49,7 +49,7 @@ function ServicesPage() {
               key={`${image}-${index}`}
               src={image}
               alt=""
-              className={index === heroSlideIndex ? "is-active" : ""}
+              className={`services-hero-image${index === heroSlideIndex ? " is-active" : ""}`}
             />
           ))}
         </div>
@@ -68,29 +68,32 @@ function ServicesPage() {
       <section className="services-catalogue" aria-label="Construction services">
         <div className="services-shell">
           <div className="services-grid">
-            {servicesFull.map((service) => (
-              <Link
-                key={service.id}
-                to="/services/$slug"
-                params={{ slug: service.slug }}
-                className="services-card-link"
-              >
-                <article className="services-card">
-                  {service.imageUrl ? (
-                    <div className="services-card-image">
-                      <img src={service.imageUrl} alt={service.imageAlt ?? ""} loading="lazy" />
-                    </div>
-                  ) : null}
+            {servicesFull.map((service, index) => {
+              const image = service.imageUrl || SERVICE_HERO_FALLBACKS[index % SERVICE_HERO_FALLBACKS.length];
+              return (
+                <article className="services-card" key={service.id}>
+                  <Link
+                    to="/services/$slug"
+                    params={{ slug: service.slug }}
+                    className="services-card-image"
+                    aria-label={`View ${service.title} details`}
+                  >
+                    <img src={image} alt={service.imageAlt || `${service.title} service photo`} loading="lazy" />
+                  </Link>
                   <div className="services-card-copy">
-                    <h2>{service.title}</h2>
+                    <h2>
+                      <Link to="/services/$slug" params={{ slug: service.slug }} className="services-card-title">
+                        {service.title}
+                      </Link>
+                    </h2>
                     <p>{service.summary}</p>
-                    <span className="services-card-action">
+                    <Link to="/services/$slug" params={{ slug: service.slug }} className="services-card-action">
                       Learn more <ArrowUpRight aria-hidden="true" size={17} />
-                    </span>
+                    </Link>
                   </div>
                 </article>
-              </Link>
-            ))}
+              );
+            })}
           </div>
         </div>
       </section>

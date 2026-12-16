@@ -1,4 +1,4 @@
-const PROJECT_PHOTOS = [
+export const PROJECT_PHOTOS = [
   { url: "/media/our-project-pergola.webp", alt: "Grandeur Constructions residential project." },
   { url: "/media/our-project-lalitha.webp", alt: "Residential project at Vinyagapuram for Lalitha Udhyaumar." },
   { url: "/media/our-project-dharani.webp", alt: "Dharani Balan's house." },

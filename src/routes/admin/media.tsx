@@ -5,7 +5,7 @@ import { deleteAdminMedia, getAdminMedia, uploadAdminMedia } from "@/lib/admin.f
 
 export const Route = createFileRoute("/admin/media")({
   loader: () => getAdminMedia(),
-  head: () => ({ meta: [{ title: "Media · Studio desk" }] }),
+  head: () => ({ meta: [{ title: "Media · Office desk" }] }),
   component: MediaPage,
 });
 

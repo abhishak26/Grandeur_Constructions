@@ -1,5 +1,5 @@
-import { createFileRoute, Outlet, useRouterState } from "@tanstack/react-router";
-import { Footer, WhatsAppButton } from "@/components/site/footer";
+import { createFileRoute, Outlet } from "@tanstack/react-router";
+import { Footer, RelatedQueriesChat, WhatsAppButton } from "@/components/site/footer";
 import { Header } from "@/components/site/header";
 import { getChrome } from "@/lib/public.functions";
 
@@ -10,16 +10,15 @@ export const Route = createFileRoute("/_site")({
 
 function SiteLayout() {
   const { settings, services } = Route.useLoaderData();
-  const pathname = useRouterState({ select: (state) => state.location.pathname });
-  const isBlogPage = pathname === "/blog" || pathname.startsWith("/blog/");
   return (
     <div className="flex min-h-screen flex-col">
       <Header />
-      <main id="content" className="flex-1 pb-20 lg:pb-0">
+      <main id="content" className="flex-1 pb-16 lg:pb-0">
         <Outlet />
       </main>
       <Footer settings={settings} services={services} />
-      <WhatsAppButton hidden={isBlogPage} />
+      <WhatsAppButton />
+      <RelatedQueriesChat />
     </div>
   );
 }

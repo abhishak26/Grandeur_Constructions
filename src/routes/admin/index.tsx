@@ -5,7 +5,7 @@ import { getOverview } from "@/lib/admin.functions";
 
 export const Route = createFileRoute("/admin/")({
   loader: () => getOverview(),
-  head: () => ({ meta: [{ title: "Overview · Studio desk" }] }),
+  head: () => ({ meta: [{ title: "Overview · Office desk" }] }),
   component: OverviewPage,
 });
 
@@ -64,7 +64,7 @@ function OverviewPage() {
               ))}
             </ul>
           ) : (
-            <p className="mt-3 text-sm text-ink-soft">No studio activity yet.</p>
+            <p className="mt-3 text-sm text-ink-soft">No office activity yet.</p>
           )}
         </section>
       </div>

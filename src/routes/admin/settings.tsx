@@ -5,7 +5,7 @@ import { getAdminSettings, saveAdminSettings } from "@/lib/admin.functions";
 
 export const Route = createFileRoute("/admin/settings")({
   loader: () => getAdminSettings(),
-  head: () => ({ meta: [{ title: "Settings · Studio desk" }] }),
+  head: () => ({ meta: [{ title: "Settings · Office desk" }] }),
   component: SettingsPage,
 });
 

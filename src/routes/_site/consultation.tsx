@@ -25,7 +25,7 @@ function ConsultationPage() {
       <PageIntro
         kicker="Consultation"
         title="Ask for a conversation. It is not booked until we reply."
-        lede="Share enough for the studio to understand the site or the building. A reference number means the request was stored, not that a time is held."
+        lede="Share enough for the office to understand the site or the building. A reference number means the request was stored, not that a time is held."
       />
       <div className="mx-auto max-w-3xl px-5 py-14 md:px-8">
         <ConsultationForm projectTypes={services.map((service) => service.title)} />

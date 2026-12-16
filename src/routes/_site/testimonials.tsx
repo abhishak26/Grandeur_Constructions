@@ -1,6 +1,8 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { EmptyState, PageIntro } from "@/components/site/bits";
+import { TestimonialRails } from "@/components/site/testimonial-rails";
+import { EmptyState } from "@/components/site/bits";
 import { getTestimonialsPage } from "@/lib/public.functions";
+import "@/styles/testimonials.css";
 
 export const Route = createFileRoute("/_site/testimonials")({
   loader: () => getTestimonialsPage(),
@@ -15,34 +17,22 @@ export const Route = createFileRoute("/_site/testimonials")({
 
 function TestimonialsPage() {
   const { testimonials } = Route.useLoaderData();
+
   return (
-    <>
-      <PageIntro
-        kicker="Testimonials"
-        title="Client notes, unembellished."
-        lede="A quote appears only after it is entered and marked published."
-      />
-      <div className="mx-auto max-w-3xl px-5 py-14 md:px-8">
-        {testimonials.length ? (
-          <ul className="space-y-6">
-            {testimonials.map((item) => (
-              <li key={item.quote} className="rounded-3xl bg-surface p-8">
-                <blockquote className="font-display text-2xl leading-snug text-secondary">“{item.quote}”</blockquote>
-                <p className="mt-4 text-sm text-ink-soft">
-                  <span className="font-semibold text-secondary">{item.authorName}</span>
-                  {item.authorRole ? ` · ${item.authorRole}` : ""}
-                  {item.location ? ` · ${item.location}` : ""}
-                </p>
-              </li>
-            ))}
-          </ul>
-        ) : (
-          <EmptyState
-            title="No testimonials published"
-            body="When a client note is added in the studio desk and set to published, it will be listed here."
-          />
-        )}
-      </div>
-    </>
+    <section className="testimonials-page">
+      <header className="testimonials-heading">
+        <p className="testimonials-label">Testimonials</p>
+        <h1 className="testimonials-title">
+          We love what we do, and
+          <span>they love the results.</span>
+        </h1>
+      </header>
+      {testimonials.length ? <TestimonialRails items={testimonials} /> : (
+        <EmptyState
+          title="No testimonials published"
+          body="When a client note is added in the office desk and set to published, it will be listed here."
+        />
+      )}
+    </section>
   );
 }

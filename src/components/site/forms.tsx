@@ -230,9 +230,9 @@ function StandardEnquiryForm() {
     return (
       <div className="status-banner rounded-3xl bg-surface p-8" role="status">
         <p className="text-xs font-semibold tracking-widest text-ink-soft uppercase">Enquiry received</p>
-        <h2 className="mt-3 font-display text-3xl text-secondary">Thank you! Our studio team will review your brief within 24 hours.</h2>
+        <h2 className="mt-3 font-display text-3xl text-secondary">Thank you! Our office team will review your brief within 24 hours.</h2>
         <p className="mt-3 text-ink-soft">
-          Your reference is <span className="font-semibold text-secondary">{done}</span>. The studio will use the contact
+          Your reference is <span className="font-semibold text-secondary">{done}</span>. The office will use the contact
           method you chose. This is not a confirmed appointment.
         </p>
         <button type="button" className="mt-6 text-sm font-semibold text-secondary underline" onClick={() => setDone(null)}>
@@ -323,7 +323,7 @@ export function ConsultationForm({ projectTypes }: { projectTypes: string[] }) {
     return (
       <div className="status-banner rounded-3xl bg-surface p-8" role="status">
         <p className="text-xs font-semibold tracking-widest text-ink-soft uppercase">Request logged</p>
-        <h2 className="mt-3 font-display text-3xl text-secondary">Thank you! Our studio team will review your brief within 24 hours.</h2>
+        <h2 className="mt-3 font-display text-3xl text-secondary">Thank you! Our office team will review your brief within 24 hours.</h2>
         <p className="mt-3 text-ink-soft">
           Reference <span className="font-semibold text-secondary">{done}</span>. This is a request, not a confirmed
           appointment. Grandeur Constructions will contact you if they can take the conversation further.
@@ -389,7 +389,7 @@ export function ConsultationForm({ projectTypes }: { projectTypes: string[] }) {
       </fieldset>
       <label className="flex items-start gap-3 text-sm text-ink">
         <input type="checkbox" className="mt-1" {...form.register("privacyConsent")} />
-        <span>I agree that these details may be stored so the studio can respond. This does not book a slot.</span>
+        <span>I agree that these details may be stored so the office can respond. This does not book a slot.</span>
       </label>
       {form.formState.errors.privacyConsent ? (
         <p className="text-sm text-danger">{form.formState.errors.privacyConsent.message}</p>

@@ -31,6 +31,7 @@ import { Route as AdminTeamRouteImport } from './routes/admin/team'
 import { Route as AdminTestimonialsRouteImport } from './routes/admin/testimonials'
 import { Route as SiteBlogIndexRouteImport } from './routes/_site/blog/index'
 import { Route as SiteBlogSlugRouteImport } from './routes/_site/blog/$slug'
+import { Route as SiteGalleryIndexRouteImport } from './routes/_site/gallery/index'
 import { Route as SiteProjectsIndexRouteImport } from './routes/_site/projects/index'
 import { Route as SiteProjectsSlugRouteImport } from './routes/_site/projects/$slug'
 import { Route as SiteServicesIndexRouteImport } from './routes/_site/services/index'
@@ -154,6 +155,11 @@ const SiteBlogSlugRoute = SiteBlogSlugRouteImport.update({
   path: '/blog/$slug',
   getParentRoute: () => SiteRouteRoute,
 } as any)
+const SiteGalleryIndexRoute = SiteGalleryIndexRouteImport.update({
+  id: '/gallery/',
+  path: '/gallery/',
+  getParentRoute: () => SiteRouteRoute,
+} as any)
 const SiteProjectsIndexRoute = SiteProjectsIndexRouteImport.update({
   id: '/projects/',
   path: '/projects/',
@@ -249,6 +255,7 @@ export interface FileRoutesByFullPath {
   '/admin/projects/$id': typeof AdminProjectsIdRoute
   '/api/media/$id': typeof ApiMediaIdRoute
   '/blog/': typeof SiteBlogIndexRoute
+  '/gallery/': typeof SiteGalleryIndexRoute
   '/projects/': typeof SiteProjectsIndexRoute
   '/services/': typeof SiteServicesIndexRoute
   '/admin/blog/': typeof AdminBlogIndexRoute
@@ -284,6 +291,7 @@ export interface FileRoutesByTo {
   '/admin/projects/$id': typeof AdminProjectsIdRoute
   '/api/media/$id': typeof ApiMediaIdRoute
   '/blog': typeof SiteBlogIndexRoute
+  '/gallery': typeof SiteGalleryIndexRoute
   '/projects': typeof SiteProjectsIndexRoute
   '/services': typeof SiteServicesIndexRoute
   '/admin/blog': typeof AdminBlogIndexRoute
@@ -322,6 +330,7 @@ export interface FileRoutesById {
   '/admin/projects/$id': typeof AdminProjectsIdRoute
   '/api/media/$id': typeof ApiMediaIdRoute
   '/_site/blog/': typeof SiteBlogIndexRoute
+  '/_site/gallery/': typeof SiteGalleryIndexRoute
   '/_site/projects/': typeof SiteProjectsIndexRoute
   '/_site/services/': typeof SiteServicesIndexRoute
   '/admin/blog/': typeof AdminBlogIndexRoute
@@ -360,6 +369,7 @@ export interface FileRouteTypes {
     | '/admin/projects/$id'
     | '/api/media/$id'
     | '/blog/'
+    | '/gallery/'
     | '/projects/'
     | '/services/'
     | '/admin/blog/'
@@ -395,6 +405,7 @@ export interface FileRouteTypes {
     | '/admin/projects/$id'
     | '/api/media/$id'
     | '/blog'
+    | '/gallery'
     | '/projects'
     | '/services'
     | '/admin/blog'
@@ -432,6 +443,7 @@ export interface FileRouteTypes {
     | '/admin/projects/$id'
     | '/api/media/$id'
     | '/_site/blog/'
+    | '/_site/gallery/'
     | '/_site/projects/'
     | '/_site/services/'
     | '/admin/blog/'
@@ -604,6 +616,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SiteBlogSlugRouteImport
       parentRoute: typeof SiteRouteRoute
     }
+    '/_site/gallery/': {
+      id: '/_site/gallery/'
+      path: '/gallery'
+      fullPath: '/gallery/'
+      preLoaderRoute: typeof SiteGalleryIndexRouteImport
+      parentRoute: typeof SiteRouteRoute
+    }
     '/_site/projects/': {
       id: '/_site/projects/'
       path: '/projects'
@@ -711,6 +730,7 @@ interface SiteRouteRouteChildren {
   SiteProjectsSlugRoute: typeof SiteProjectsSlugRoute
   SiteServicesSlugRoute: typeof SiteServicesSlugRoute
   SiteBlogIndexRoute: typeof SiteBlogIndexRoute
+  SiteGalleryIndexRoute: typeof SiteGalleryIndexRoute
   SiteProjectsIndexRoute: typeof SiteProjectsIndexRoute
   SiteServicesIndexRoute: typeof SiteServicesIndexRoute
 }
@@ -728,6 +748,7 @@ const SiteRouteRouteChildren: SiteRouteRouteChildren = {
   SiteProjectsSlugRoute: SiteProjectsSlugRoute,
   SiteServicesSlugRoute: SiteServicesSlugRoute,
   SiteBlogIndexRoute: SiteBlogIndexRoute,
+  SiteGalleryIndexRoute: SiteGalleryIndexRoute,
   SiteProjectsIndexRoute: SiteProjectsIndexRoute,
   SiteServicesIndexRoute: SiteServicesIndexRoute,
 }

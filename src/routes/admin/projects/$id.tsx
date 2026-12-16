@@ -7,7 +7,7 @@ import { getAdminProject, saveAdminProject, uploadAdminMedia } from "@/lib/admin
 
 export const Route = createFileRoute("/admin/projects/$id")({
   loader: ({ params }) => getAdminProject({ data: params.id }),
-  head: () => ({ meta: [{ title: "Edit project · Studio desk" }] }),
+  head: () => ({ meta: [{ title: "Edit project · Office desk" }] }),
   component: ProjectEditor,
 });
 

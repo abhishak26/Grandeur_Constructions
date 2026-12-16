@@ -25,7 +25,7 @@ export function AdminShell({ name, children }: { name: string; children: ReactNo
       <header className="border-b border-line bg-secondary text-background">
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-4">
           <div>
-            <p className="font-display text-lg tracking-wide">Studio desk</p>
+            <p className="font-display text-lg tracking-wide">Office desk</p>
             <p className="text-xs text-background/70">{name}</p>
           </div>
           <div className="flex items-center gap-3 text-sm">
@@ -45,7 +45,7 @@ export function AdminShell({ name, children }: { name: string; children: ReactNo
             </button>
           </div>
         </div>
-        <nav className="mx-auto flex max-w-6xl gap-2 overflow-x-auto px-4 pb-3" aria-label="Studio">
+        <nav className="mx-auto flex max-w-6xl gap-2 overflow-x-auto px-4 pb-3" aria-label="Office">
           {LINKS.map(([to, label]) => (
             <Link
               key={to}

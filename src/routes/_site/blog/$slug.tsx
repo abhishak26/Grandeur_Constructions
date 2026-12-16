@@ -1,6 +1,6 @@
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { RichText } from "@/components/site/bits";
-import { BlogActionDock, BlogEnquiryStrip, BlogSidebar, formatBlogDate } from "@/components/site/blog";
+import { BlogEnquiryStrip, BlogSidebar, formatBlogDate } from "@/components/site/blog";
 import type { BlogPostSummary } from "@/components/site/blog";
 import { getPost, getPosts } from "@/lib/public.functions";
 import "@/styles/blog.css";
@@ -54,7 +54,6 @@ function PostPage() {
         </main>
         <BlogEnquiryStrip />
       </div>
-      <BlogActionDock />
     </>
   );
 }

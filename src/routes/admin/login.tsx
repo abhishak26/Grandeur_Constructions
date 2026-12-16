@@ -4,7 +4,7 @@ import { getAdminGate, loginAdmin, setupAdmin } from "@/lib/admin.functions";
 
 export const Route = createFileRoute("/admin/login")({
   loader: () => getAdminGate(),
-  head: () => ({ meta: [{ title: "Studio desk · Grandeur Constructions" }] }),
+  head: () => ({ meta: [{ title: "Office desk · Grandeur Constructions" }] }),
   component: LoginPage,
 });
 
@@ -22,7 +22,7 @@ function LoginPage() {
   return (
     <main className="mx-auto flex min-h-screen max-w-md flex-col justify-center px-5 py-16">
       <p className="font-display text-sm tracking-widest text-ink-soft">GRANDEUR</p>
-      <h1 className="mt-3 font-display text-4xl text-secondary">Studio desk</h1>
+      <h1 className="mt-3 font-display text-4xl text-secondary">Office desk</h1>
       <p className="mt-3 text-sm leading-relaxed text-ink-soft">
         {gate.configured
           ? "Sign in with the administrator account. There is no public registration."

@@ -1,10 +1,10 @@
 # Grandeur Constructions
 
-The public site and the studio desk run as one application with a Postgres database.
+The public site and the office desk run as one application with a Postgres database.
 
 ## First sign-in
 
-Open **Studio desk** from the footer. The first visit creates the only administrator. After that, registration is closed. Passwords are stored as scrypt hashes. Sessions are http-only cookies.
+Open **Office desk** from the footer. The first visit creates the only administrator. After that, registration is closed. Passwords are stored as scrypt hashes. Sessions are http-only cookies.
 
 ## Content
 

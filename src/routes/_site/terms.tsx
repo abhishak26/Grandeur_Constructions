@@ -22,7 +22,7 @@ The website shares general information about Grandeur Constructions, its service
 You are responsible for checking that information is suitable for your circumstances and obtaining advice from appropriately qualified professionals before making project or financial decisions. Service descriptions do not guarantee that a particular service, team, material or project slot will be available.
 
 ## Enquiries and consultations
-Submitting a form sends a request to the studio and may provide a reference number. It does not confirm an appointment, quotation, fee, project acceptance, start date or availability. The studio may contact you to clarify the request; sending a form does not require either party to enter into a contract.
+Submitting a form sends a request to the office and may provide a reference number. It does not confirm an appointment, quotation, fee, project acceptance, start date or availability. The office may contact you to clarify the request; sending a form does not require either party to enter into a contract.
 
 Any project scope, specifications, price, taxes, payment terms, approvals, programme, warranties and other commitments must be reviewed and agreed separately in a written contract signed by the relevant parties. Estimates can change when drawings, site conditions, materials, approvals or the agreed scope change. Please refer to the Privacy Policy for details about information submitted through forms.
 

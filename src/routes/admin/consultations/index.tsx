@@ -5,7 +5,7 @@ import { getAdminConsultations } from "@/lib/admin.functions";
 
 export const Route = createFileRoute("/admin/consultations/")({
   loader: () => getAdminConsultations({ data: { q: "", status: "" } }),
-  head: () => ({ meta: [{ title: "Consultations · Studio desk" }] }),
+  head: () => ({ meta: [{ title: "Consultations · Office desk" }] }),
   component: ConsultationsPage,
 });
 

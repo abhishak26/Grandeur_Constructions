@@ -1,7 +1,21 @@
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { Button, RichText } from "@/components/site/bits";
+import { ImageGallery } from "@/components/site/image-gallery";
 import { COMPANY } from "@/lib/company";
+import { COMPLETED_SITE_IMAGES } from "@/lib/completed-site-images";
+import { PROJECT_PHOTOS } from "@/lib/project-showcase";
 import { getService } from "@/lib/public.functions";
+import "@/styles/services.css";
+
+const SERVICE_PROJECT_IMAGES = PROJECT_PHOTOS.map(({ url, alt }) => ({ src: url, alt }));
+
+const SERVICE_BACKGROUND_FALLBACKS: Record<string, string> = {
+  "residential-construction": "/media/residential.jpg",
+  "commercial-construction": "/media/commercial.jpg",
+  "interior-design": "/media/interior.jpg",
+  "turnkey-construction": "/media/structure.jpg",
+  renovation: "/media/facade.jpg",
+};
 
 export const Route = createFileRoute("/_site/services/$slug")({
   loader: async ({ params }) => {
@@ -20,6 +34,8 @@ export const Route = createFileRoute("/_site/services/$slug")({
 
 function ServicePage() {
   const { service } = Route.useLoaderData();
+  const backgroundImage =
+    service.imageUrl || SERVICE_BACKGROUND_FALLBACKS[service.slug] || "/media/hero-work.jpg";
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "Service",
@@ -29,30 +45,42 @@ function ServicePage() {
     areaServed: "Chennai",
   };
   return (
-    <article className="mx-auto max-w-7xl px-5 py-12 md:px-8">
+    <article className="service-detail-page">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
-      <p className="text-xs font-semibold tracking-widest text-ink-soft uppercase">
-        <Link to="/services" className="hover:text-secondary">
-          Services
-        </Link>
-      </p>
-      <div className="mt-6 grid items-start gap-10 lg:grid-cols-12">
-        <div className="lg:col-span-6">
-          <h1 className="font-display text-4xl text-secondary md:text-6xl">{service.title}</h1>
-          <p className="mt-5 text-lg text-ink-soft">{service.summary}</p>
-          <RichText text={service.description} className="mt-6" />
+      <section className="service-detail-hero" aria-labelledby="service-detail-title">
+        <div className="service-detail-background" aria-hidden="true">
+          <img src={backgroundImage} alt="" />
+          <div className="service-detail-shade" />
+        </div>
+        <div className="service-detail-content">
+          <Link to="/services" className="service-detail-back">
+            Services
+          </Link>
+          <h1 id="service-detail-title">{service.title}</h1>
+          <p className="service-detail-summary">{service.summary}</p>
+          <RichText text={service.description} className="service-detail-copy" />
           <div className="mt-8 flex flex-wrap gap-3">
             <Button to="/contact">Get a Quote</Button>
           </div>
         </div>
-        {service.imageUrl ? (
-          <img
-            src={service.imageUrl}
-            alt={service.imageAlt ?? ""}
-            className="aspect-[4/3] w-full max-h-[34rem] rounded-3xl object-cover lg:col-span-6"
+      </section>
+      {service.slug === "interior-design" ? (
+        <div className="service-completed-gallery">
+          <ImageGallery
+            images={COMPLETED_SITE_IMAGES}
+            className="service-completed-images"
+            label="Interior design photos"
           />
-        ) : null}
-      </div>
+        </div>
+      ) : (
+        <div className="service-completed-gallery">
+          <ImageGallery
+            images={SERVICE_PROJECT_IMAGES}
+            className="service-project-images"
+            label={`${service.title} project photos`}
+          />
+        </div>
+      )}
     </article>
   );
 }

@@ -1,0 +1,218 @@
+.gallery-page {
+  --gallery-ink: #1a1f2c;
+  --gallery-muted: #5a6275;
+  --gallery-navy: #1e3a6e;
+  --gallery-gold: #e5a93c;
+  color: var(--gallery-ink);
+  background: #fff;
+}
+
+.gallery-hero {
+  display: grid;
+  min-height: 21rem;
+  place-content: center;
+  gap: 0.6rem;
+  padding: 3rem 1.5rem;
+  color: #fff;
+  text-align: center;
+  background:
+    linear-gradient(90deg, rgb(9 17 26 / 72%), rgb(9 17 26 / 45%), rgb(9 17 26 / 72%)),
+    url("/media/our-project-pergola.webp") center 48% / cover no-repeat;
+}
+
+.gallery-hero p,
+.gallery-hero h1,
+.gallery-hero span {
+  margin: 0;
+}
+
+.gallery-hero p,
+.gallery-section-heading p {
+  color: var(--gallery-gold);
+  font-size: 0.75rem;
+  font-weight: 800;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.gallery-hero h1 {
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: clamp(3rem, 8vw, 5.5rem);
+  line-height: 1;
+}
+
+.gallery-hero span {
+  color: rgb(255 255 255 / 84%);
+  font-size: 1rem;
+}
+
+.gallery-content {
+  width: min(100% - 3rem, 78rem);
+  margin-inline: auto;
+  padding-block: 3rem 5rem;
+}
+
+.gallery-section + .gallery-section {
+  margin-top: clamp(3.5rem, 7vw, 5.5rem);
+}
+
+.gallery-section-heading {
+  margin-bottom: 1.5rem;
+}
+
+.gallery-section-heading p {
+  margin: 0;
+  color: #8d5b00;
+}
+
+.gallery-section-heading h2 {
+  margin: 0.45rem 0 0;
+  color: var(--gallery-navy);
+  font-size: clamp(1.7rem, 3.2vw, 2.4rem);
+  font-weight: 750;
+  line-height: 1.15;
+}
+
+.gallery-photo-grid.image-gallery {
+  gap: 1rem;
+}
+
+.gallery-video-embed,
+.gallery-video-link {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  aspect-ratio: 16 / 9;
+  border-radius: 1.5rem;
+  background: #111827;
+}
+
+.gallery-video-embed iframe {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+
+.gallery-video-link img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0.72;
+  transition: transform 280ms ease, opacity 280ms ease;
+}
+
+.gallery-video-link:hover img {
+  opacity: 0.88;
+  transform: scale(1.025);
+}
+
+.gallery-video-play {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  display: grid;
+  width: 4.5rem;
+  height: 4.5rem;
+  place-items: center;
+  border: 1px solid rgb(255 255 255 / 65%);
+  border-radius: 50%;
+  color: #fff;
+  background: rgb(15 30 54 / 82%);
+  transform: translate(-50%, -50%);
+}
+
+.gallery-video-play svg {
+  width: 2rem;
+  height: 2rem;
+}
+
+.gallery-video-caption {
+  position: absolute;
+  right: 1.25rem;
+  bottom: 1.25rem;
+  left: 1.25rem;
+  color: #fff;
+  font-size: clamp(1rem, 2vw, 1.25rem);
+  font-weight: 700;
+  text-align: center;
+  text-shadow: 0 1px 5px rgb(0 0 0 / 75%);
+}
+
+.gallery-social-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+.gallery-social-card {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 1rem;
+  padding: 1.25rem;
+  border: 1px solid #e3e5e8;
+  border-radius: 1.25rem;
+  color: var(--gallery-navy);
+  background: #f8f9fb;
+  text-decoration: none;
+  transition: border-color 180ms ease, transform 180ms ease;
+}
+
+.gallery-social-card:hover {
+  border-color: var(--gallery-gold);
+  transform: translateY(-2px);
+}
+
+.gallery-social-card > svg:first-child {
+  width: 1.75rem;
+  height: 1.75rem;
+  flex: 0 0 auto;
+}
+
+.gallery-social-card > svg:last-child {
+  width: 1.2rem;
+  height: 1.2rem;
+  flex: 0 0 auto;
+  margin-left: auto;
+  color: #8d5b00;
+}
+
+.gallery-social-card > span {
+  display: grid;
+  min-width: 0;
+  gap: 0.25rem;
+}
+
+.gallery-social-card strong {
+  font-size: 1rem;
+}
+
+.gallery-social-card span span {
+  color: var(--gallery-muted);
+  font-size: 0.85rem;
+  line-height: 1.4;
+}
+
+@media (max-width: 46rem) {
+  .gallery-hero {
+    min-height: 15rem;
+  }
+
+  .gallery-content {
+    width: min(100% - 2rem, 78rem);
+    padding-block: 2rem 3.5rem;
+  }
+
+  .gallery-social-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gallery-video-link img,
+  .gallery-social-card {
+    transition: none;
+  }
+}

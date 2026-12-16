@@ -4,7 +4,7 @@ import { deleteAdminProject, getAdminProjects } from "@/lib/admin.functions";
 
 export const Route = createFileRoute("/admin/projects/")({
   loader: () => getAdminProjects(),
-  head: () => ({ meta: [{ title: "Projects · Studio desk" }] }),
+  head: () => ({ meta: [{ title: "Projects · Office desk" }] }),
   component: ProjectsAdmin,
 });
 

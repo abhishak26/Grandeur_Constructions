@@ -77,7 +77,7 @@ export async function setup(input: unknown) {
   `;
   await startSession(id);
   await logActivity("Administrator account created", "admin", id);
-  return { ok: true as const, message: "Studio desk is ready." };
+  return { ok: true as const, message: "Office desk is ready." };
 }
 
 export async function login(input: unknown) {

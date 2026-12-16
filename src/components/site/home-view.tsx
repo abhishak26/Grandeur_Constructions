@@ -12,8 +12,11 @@ import { useReducedMotion } from "framer-motion";
 import { Button, EmptyState } from "@/components/site/bits";
 import { formatBlogDate } from "@/components/site/blog";
 import { EnquiryForm } from "@/components/site/forms";
+import { TestimonialRails } from "@/components/site/testimonial-rails";
 import { COMPANY } from "@/lib/company";
+import { COMPLETED_SITE_IMAGES } from "@/lib/completed-site-images";
 import type { getHome, getPosts } from "@/lib/public.functions";
+import "@/styles/testimonials.css";
 
 type HomeData = Awaited<ReturnType<typeof getHome>> & {
   blogPosts: Awaited<ReturnType<typeof getPosts>>["posts"];
@@ -59,7 +62,7 @@ function LeadCaptureModal() {
         aria-labelledby="lead-modal-title"
       >
         <button type="button" className="lead-modal-close" aria-label="Close quote form" onClick={closeModal}>
-          <span aria-hidden="true">✕</span>
+          <X aria-hidden="true" size={18} strokeWidth={2.25} />
         </button>
         <div className="lead-modal-form">
           <div className="lead-modal-form-header">
@@ -159,10 +162,12 @@ function PartnerLogoMarquee() {
   const rows = [PARTNER_LOGOS, [...PARTNER_LOGOS].reverse()] as const;
   return (
     <section className="partner-marquee" aria-label="Trusted material and design partners">
-      <div className="mx-auto max-w-7xl px-5 pt-10 text-center md:px-8">
-        <h2 className="partner-marquee-title">Our partners</h2>
+      <div className="mx-auto max-w-7xl px-5 pt-6 text-center md:px-8">
+        <h2 className="text-center font-display text-3xl font-bold text-secondary md:text-5xl">
+          Our partners
+        </h2>
       </div>
-      <div className="partner-marquee-window mt-6">
+      <div className="partner-marquee-window mt-4">
         {rows.map((row, rowIndex) => (
           <div className={`partner-marquee-track ${rowIndex === 1 ? "partner-marquee-track-reverse" : ""}`} key={rowIndex}>
             {[...row, ...row].map((logo, index) => (
@@ -190,17 +195,6 @@ function PartnerLogoMarquee() {
     </section>
   );
 }
-
-const COMPLETED_PROJECT_IMAGES = [
-  { src: "/media/completed-site-2.webp", alt: "Carved wooden entrance door in a completed home." },
-  { src: "/media/completed-site-3.webp", alt: "Interior staircase with glass railing and dining area." },
-  { src: "/media/completed-site-5.webp", alt: "Living room with a marble media wall and wood accents." },
-  { src: "/media/completed-site-11.webp", alt: "Bright residential interior with glass-fronted display cabinets." },
-  { src: "/media/completed-site-12.webp", alt: "Kitchen with pink cabinetry and open drawers." },
-  { src: "/media/completed-site-14.webp", alt: "Living area with display cabinetry and a feature wall." },
-  { src: "/media/completed-site-17.webp", alt: "Living room with a marble feature wall and wood paneling." },
-  { src: "/media/completed-site-18.webp", alt: "Residential interior with custom cabinetry and warm lighting." },
-] as const;
 
 const OUR_PROJECTS = [
   {
@@ -370,7 +364,7 @@ export function HomeView({ data }: { data: HomeData }) {
   const projectGalleryImages = OUR_PROJECTS;
   const projectTiles = OUR_PROJECTS.map((project, galleryIndex) => ({ project, galleryIndex }));
   const activeGalleryImages =
-    activeGallery?.kind === "projects" ? projectGalleryImages : COMPLETED_PROJECT_IMAGES;
+    activeGallery?.kind === "projects" ? projectGalleryImages : COMPLETED_SITE_IMAGES;
   const isGalleryOpen = activeGallery !== null;
   const heroCopy = HERO_SLIDE_COPY[heroSlideIndex] ?? HERO_SLIDE_COPY[0];
 
@@ -524,13 +518,13 @@ export function HomeView({ data }: { data: HomeData }) {
           ) : (
             <EmptyState
               title="Services are not available"
-              body="Please check back soon for the studio's current service details."
+              body="Please check back soon for the office's current service details."
             />
           )}
         </div>
       </section>
 
-      <section className="completed-gallery-section pb-10 md:pb-12" aria-labelledby="our-projects-title">
+      <section className="completed-gallery-section pb-6 md:pb-8" aria-labelledby="our-projects-title">
         <header className="completed-gallery-header">
           <h2 id="our-projects-title">Our projects</h2>
         </header>
@@ -556,12 +550,15 @@ export function HomeView({ data }: { data: HomeData }) {
         </div>
       </section>
 
-      <section className="completed-gallery-section" aria-labelledby="completed-projects-title">
+      <section
+        className="completed-gallery-section home-completed-sites-section"
+        aria-labelledby="completed-projects-title"
+      >
         <header className="completed-gallery-header">
           <h2 id="completed-projects-title">Our Completed Site Pictures</h2>
         </header>
         <div className="completed-gallery-grid">
-          {COMPLETED_PROJECT_IMAGES.map((image, index) => (
+          {COMPLETED_SITE_IMAGES.map((image, index) => (
             <button
               type="button"
               className="completed-gallery-tile"
@@ -661,27 +658,29 @@ export function HomeView({ data }: { data: HomeData }) {
         steps={data.steps}
       />
 
-      <section className="bg-surface">
-        <div className="mx-auto max-w-7xl px-5 py-12 text-center md:px-8 md:py-14">
-          <h2 className="font-display text-3xl font-bold text-secondary md:text-5xl">Testimonials</h2>
-          <div className="mt-6">
-            {data.testimonials.length ? (
-              <TestimonialRow items={data.testimonials} />
-            ) : (
-              <EmptyState
-                title="No published testimonials"
-                body="Client feedback is shown only when it is entered and published. This space stays empty until then."
-              />
-            )}
-          </div>
-        </div>
+      <section className="home-testimonials-section">
+        <header className="testimonials-heading">
+          <p className="testimonials-label">Testimonials</p>
+          <h2 className="testimonials-title">
+            We love what we do, and
+            <span>they love the results.</span>
+          </h2>
+        </header>
+        {data.testimonials.length ? (
+          <TestimonialRails items={data.testimonials} marquee />
+        ) : (
+          <EmptyState
+            title="No published testimonials"
+            body="Client feedback is shown only when it is entered and published. This space stays empty until then."
+          />
+        )}
       </section>
 
       <PartnerLogoMarquee />
 
-      <section className="mx-auto max-w-6xl px-5 pt-12 pb-5 md:px-8 md:pt-14 md:pb-6">
+      <section className="mx-auto max-w-6xl px-5 pt-8 pb-4 md:px-8 md:pt-10 md:pb-4">
         <h2 className="text-center font-display text-3xl font-bold text-secondary md:text-5xl">Frequently asked questions</h2>
-        <Accordion.Root type="single" collapsible className="mx-auto mt-6 w-full divide-y divide-line border-y border-line">
+        <Accordion.Root type="single" collapsible className="mx-auto mt-4 w-full divide-y divide-line border-y border-line">
           {data.faqs.map((faq) => (
             <Accordion.Item key={faq.question} value={faq.question}>
               <Accordion.Header>
@@ -748,50 +747,3 @@ function HomeBlogsSection({ posts }: { posts: HomeData["blogPosts"] }) {
   );
 }
 
-function TestimonialRow({ items }: { items: HomeData["testimonials"] }) {
-  const [index, setIndex] = useState(0);
-  const item = items[index];
-  if (!item) return null;
-  return (
-    <div className="rounded-3xl bg-background p-8 text-center md:p-12">
-      <blockquote className="mx-auto max-w-3xl font-display text-3xl leading-snug text-secondary md:text-4xl">
-        “{item.quote}”
-      </blockquote>
-      <p className="mt-6 text-sm text-ink-soft">
-        <span className="font-semibold text-secondary">{item.authorName}</span>
-        {item.authorRole ? ` · ${item.authorRole}` : ""}
-        {item.location ? ` · ${item.location}` : ""}
-      </p>
-      {items.length > 1 ? (
-        <div className="mt-8 flex justify-center gap-3">
-          <button
-            type="button"
-            className="min-h-11 rounded-full border border-line px-4 text-sm"
-            onClick={() => setIndex((current) => (current - 1 + items.length) % items.length)}
-          >
-            Previous
-          </button>
-          <button
-            type="button"
-            className="min-h-11 rounded-full bg-secondary px-4 text-sm text-background"
-            onClick={() => setIndex((current) => (current + 1) % items.length)}
-          >
-            Next
-          </button>
-          <div className="ml-2 flex items-center gap-2" aria-label="Testimonial slides">
-            {items.map((testimonial, dotIndex) => (
-              <button
-                key={testimonial.authorName}
-                type="button"
-                aria-label={`Show testimonial ${dotIndex + 1}`}
-                aria-current={dotIndex === index}
-                className={`size-2.5 rounded-full ${dotIndex === index ? "bg-primary" : "bg-line"}`}
-                onClick={() => setIndex(dotIndex)}
-              />
-            ))}
-          </div>
-        </div>
-      ) : null}
-    </div>
-  );
-}
