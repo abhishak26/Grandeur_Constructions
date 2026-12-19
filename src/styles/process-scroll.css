@@ -1,0 +1,114 @@
+.home-view .process-scroll-layout {
+  width: 100%;
+  max-width: none;
+  padding: clamp(1.5rem, 4vh, 3rem) 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.home-view .process-scroll-viewport {
+  flex: 1;
+  min-height: 0;
+  height: auto;
+}
+
+.home-view .process-scroll-track {
+  gap: clamp(1.5rem, 3vw, 3.5rem);
+  padding: 0 4.5vw;
+}
+
+.home-view .process-scroll-intro {
+  flex-basis: clamp(14rem, 23vw, 26rem);
+  gap: 1rem;
+}
+
+.home-view .process-scroll-heading {
+  max-width: 13ch;
+  font-size: clamp(2.1rem, 3.3vw, 4rem);
+  line-height: 1.1;
+}
+
+.home-view .process-scroll-subtitle {
+  font-size: clamp(1rem, 1.25vw, 1.3rem);
+}
+
+.home-view .process-scroll-list {
+  align-items: stretch;
+  gap: clamp(1.5rem, 3vw, 3.5rem);
+}
+
+.home-view .process-step-card {
+  display: flex;
+  flex: 0 0 clamp(18rem, 25vw, 29rem);
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 1.25rem;
+  transform: none;
+}
+
+.home-view .process-step-card:nth-child(even) {
+  flex-direction: column-reverse;
+}
+
+.home-view .process-step-visual {
+  height: clamp(13rem, 53svh, 34rem);
+  border-radius: 1.5rem;
+}
+
+.home-view .process-step-copy {
+  margin: 0;
+  column-gap: 0.8rem;
+}
+
+.home-view .process-step-number {
+  font-size: clamp(2.5rem, 3.2vw, 3.75rem);
+  color: #113470;
+}
+
+.home-view .process-step-title {
+  font-size: clamp(1.2rem, 1.5vw, 1.6rem);
+}
+
+.home-view .process-step-description {
+  font-size: clamp(0.875rem, 1.1vw, 1rem);
+  line-height: 1.5;
+}
+
+.process-scroll-progress {
+  width: 84%;
+  height: 3px;
+  flex: 0 0 3px;
+  margin: 1.25rem auto 0;
+  background: var(--border);
+  overflow: hidden;
+}
+
+.process-scroll-progress > div {
+  width: 100%;
+  height: 100%;
+  background: #113470;
+  transform: scaleX(0);
+  transform-origin: left;
+}
+
+@media (max-width: 767px) {
+  .home-view .process-scroll-layout {
+    padding-bottom: calc(7rem + env(safe-area-inset-bottom, 0px));
+  }
+  .home-view .process-scroll-progress {
+    width: calc(100% - 2.5rem);
+    height: 4px;
+    flex-basis: 4px;
+    margin-top: 0.75rem;
+    border-radius: 9999px;
+    background: #d9dfe8;
+  }
+  .home-view .process-scroll-intro { flex-basis: 64vw; }
+  .home-view .process-step-card { flex-basis: 74vw; }
+  .home-view .process-step-visual { height: clamp(11rem, 40svh, 23rem); }
+  .home-view .process-scroll-track, .home-view .process-scroll-list { gap: 1.25rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .process-scroll-progress { display: none; }
+}

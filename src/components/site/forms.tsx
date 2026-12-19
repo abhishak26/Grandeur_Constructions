@@ -160,18 +160,7 @@ export function BlogLeadForm({
         form.reset();
       })}
     >
-      {variant === "footer" ? (
-        <Field label="Project / City" error={form.formState.errors.projectType?.message}>
-          <select className="blog-lead-control" {...form.register("projectType")}>
-            <option value="Chennai">Chennai</option>
-            <option value="Residential">Residential</option>
-            <option value="Commercial">Commercial</option>
-            <option value="Interiors">Interiors</option>
-          </select>
-        </Field>
-      ) : (
-        <input type="hidden" {...form.register("projectType")} />
-      )}
+      <input type="hidden" {...form.register("projectType")} />
       <Field label="Name" error={form.formState.errors.fullName?.message}>
         <input className="blog-lead-control" placeholder="Your name" autoComplete="name" {...form.register("fullName")} />
       </Field>

@@ -49,7 +49,7 @@ export function Header() {
   return (
     <>
       <header
-        className={`site-header sticky top-0 z-40 bg-background/90 backdrop-blur relative ${
+        className={`site-header sticky top-0 z-40 bg-background ${
           desktopHeaderVisible ? "" : "desktop-header-hidden"
         }`}
       >
@@ -66,60 +66,34 @@ export function Header() {
         <Link to="/" className="mobile-header-logo lg:hidden" onClick={() => setOpen(false)}>
           <img src="/media/grandeur-logo.png" alt="Grandeur Constructions" />
         </Link>
-        <div className="desktop-header-inner hidden items-center lg:flex">
-          <nav className="desktop-primary-nav desktop-primary-nav-left" aria-label="Primary">
-            {LINKS.slice(0, 4).map(([to, label]) => (
+        <div className="site-header-bar">
+          <Link to="/" className="site-header-brand" aria-label="Grandeur Constructions home">
+            <img src="/media/grandeur-logo.png" alt="Grandeur Constructions" />
+          </Link>
+          <nav className="site-desktop-nav" aria-label="Primary">
+            {LINKS.map(([to, label]) => (
               <Link
                 key={to}
                 to={to}
-                className="desktop-primary-link"
+                className="site-desktop-link"
                 activeOptions={{ exact: to === "/" }}
-                activeProps={{ className: "desktop-primary-link desktop-primary-link-active" }}
+                activeProps={{ className: "site-desktop-link is-active" }}
               >
                 {label}
               </Link>
             ))}
           </nav>
-          <Link to="/" className="desktop-header-logo" aria-label="Grandeur Constructions home" onClick={() => setOpen(false)}>
-            <img src="/media/grandeur-logo.png" alt="Grandeur Constructions" />
-          </Link>
-          <div className="desktop-header-right">
-            <nav className="desktop-primary-nav desktop-primary-nav-right" aria-label="Primary">
-              {LINKS.slice(4).map(([to, label]) => (
-                <Link
-                  key={to}
-                  to={to}
-                  className="desktop-primary-link"
-                  activeOptions={{ exact: to === "/" }}
-                  activeProps={{ className: "desktop-primary-link desktop-primary-link-active" }}
-                >
-                  {label}
-                </Link>
-              ))}
-            </nav>
-            <div className="desktop-header-actions">
-              <a
-                href={`tel:${COMPANY.phone.replace(/[^\d+]/g, "")}`}
-                className="desktop-header-call"
-                aria-label={`Call ${COMPANY.name} at ${COMPANY.phone}`}
-              >
-                <PhoneCall aria-hidden="true" />
-                <span>{COMPANY.phone}</span>
-              </a>
-              <div className="desktop-header-cta">
-                <Button to="/contact">Get a Quote</Button>
-              </div>
-              <button
-                type="button"
-                className="site-menu-toggle site-menu-toggle-desktop"
-                aria-label={open ? "Close navigation menu" : "Open navigation menu"}
-                aria-expanded={open}
-                aria-controls="site-navigation"
-                onClick={toggleMenu}
-              >
-                {open ? <X aria-hidden="true" /> : <Menu aria-hidden="true" />}
-              </button>
-            </div>
+          <div className="site-header-actions">
+            <a
+              href={`tel:${COMPANY.phone.replace(/[^\d+]/g, "")}`}
+              className="site-header-phone"
+              aria-label={`Call ${COMPANY.name} at ${COMPANY.phone}`}
+              title={`Call ${COMPANY.phone}`}
+            >
+              <PhoneCall aria-hidden="true" />
+              <span>{COMPANY.phone}</span>
+            </a>
+            <Button to="/contact" className="site-header-quote">Get a Quote</Button>
           </div>
         </div>
       </header>
@@ -166,6 +140,12 @@ export function Header() {
               ))}
             </ul>
             <div className="mt-3">
+              <a
+                className="site-drawer-phone"
+                href={`tel:${COMPANY.phone.replace(/[^\d+]/g, "")}`}
+              >
+                <PhoneCall aria-hidden="true" /> {COMPANY.phone}
+              </a>
               <Button to="/contact" className="w-full">
                 Get a Quote
               </Button>
@@ -177,10 +157,9 @@ export function Header() {
         <a
           href={`tel:${COMPANY.phone.replace(/[^\d+]/g, "")}`}
           className="mobile-bottom-nav-item"
-          aria-label={`Call ${COMPANY.name}`}
+          aria-label={`Call ${COMPANY.name} at ${COMPANY.phone}`}
         >
           <PhoneCall aria-hidden="true" />
-          <span>Call</span>
         </a>
         <Link to="/contact" className="mobile-bottom-nav-item" aria-label="Send an enquiry">
           <MessageCircle aria-hidden="true" />

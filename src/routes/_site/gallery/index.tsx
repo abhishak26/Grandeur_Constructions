@@ -10,6 +10,15 @@ const GALLERY_IMAGES = [
   ...PROJECT_PHOTOS.map(({ url, alt }) => ({ src: url, alt })),
   ...COMPLETED_SITE_IMAGES,
 ];
+const GALLERY_VIDEOS = [
+  { src: "/media/gallery-living-room.webm", poster: "/media/gallery-living-room.jpg", title: "Living room and staircase" },
+  { src: "/media/gallery-bedroom.webm", poster: "/media/gallery-bedroom.jpg", title: "Bedroom interiors" },
+  { src: "/media/gallery-kitchen.webm", poster: "/media/gallery-kitchen.jpg", title: "Kitchen interiors" },
+  { src: "/media/gallery-feature-wall.webm", poster: "/media/gallery-feature-wall.jpg", title: "Marble feature wall and hallway" },
+  { src: "/media/gallery-upstairs-hall.webm", poster: "/media/gallery-upstairs-hall.jpg", title: "Upstairs hall and ceiling design" },
+  { src: "/media/gallery-staircase.webm", poster: "/media/gallery-staircase.jpg", title: "Illuminated staircase and chandelier" },
+  { src: "/media/gallery-dining.webm", poster: "/media/gallery-dining.jpg", title: "Dining room and media wall" },
+];
 const YOUTUBE_SEARCH_URL =
   "https://www.youtube.com/results?search_query=Grandeur+Constructions+Chennai";
 const INSTAGRAM_PROFILE_URL = "https://www.instagram.com/grandeurconstructions/";
@@ -63,6 +72,16 @@ function GalleryPage() {
           <div className="gallery-section-heading">
             <p>Watch our work</p>
             <h2 id="gallery-videos-title">Videos</h2>
+          </div>
+          <div className="gallery-video-grid">
+            {GALLERY_VIDEOS.map((video) => (
+              <figure className="gallery-video-card" key={video.src}>
+                <video controls playsInline preload="none" poster={video.poster} aria-label={video.title}>
+                  <source src={video.src} type="video/webm" />
+                </video>
+                <figcaption>{video.title}</figcaption>
+              </figure>
+            ))}
           </div>
           {youtubeVideoId ? (
             <div className="gallery-video-embed">

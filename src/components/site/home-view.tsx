@@ -82,62 +82,46 @@ function LeadCaptureModal() {
   );
 }
 
-const EXTRA_HERO_SLIDES = [
-  {
-    imageUrl: "/media/interior.jpg",
-    alt: "Bright, finished interior with considered details.",
-  },
-  {
-    imageUrl: "/media/commercial.jpg",
-    alt: "Contemporary commercial space designed for modern work.",
-  },
-] as const;
+function HeroMedia() {
+  const videoRef = useRef<HTMLVideoElement>(null);
 
-function HeroMedia({
-  slides,
-  index,
-  onIndexChange,
-}: {
-  slides: HomeData["slides"];
-  index: number;
-  onIndexChange: (nextIndex: number | ((currentIndex: number) => number)) => void;
-}) {
-  const reduce = useReducedMotion();
-  const frames = (slides.length ? slides : [{ imageUrl: "/media/hero-home.jpg", alt: "Contemporary residence" }]).concat(
-    EXTRA_HERO_SLIDES,
-  );
+  useEffect(() => {
+    const video = videoRef.current;
+    if (!video) return;
+    const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const syncMotion = () => {
+      if (motion.matches) video.pause();
+      else void video.play().catch(() => {});
+    };
+    syncMotion();
+    motion.addEventListener("change", syncMotion);
+    return () => motion.removeEventListener("change", syncMotion);
+  }, []);
 
   return (
-    <div className="absolute inset-0 overflow-hidden bg-secondary">
-      {frames.map((slide, slideIndex) => (
-        <img
-          key={slide.imageUrl + slideIndex}
-          src={slide.imageUrl}
-          alt={slide.alt ?? ""}
-          className={`hero-slide-image pointer-events-none absolute inset-0 h-full w-full object-cover brightness-105 ${
-            slideIndex === index ? (reduce ? "hero-slide-image-static-active" : "hero-slide-image-active") : ""
-          }`}
-          fetchPriority={slideIndex === 0 ? "high" : "auto"}
-          onAnimationEnd={(event) => {
-            if (reduce || event.animationName !== "hero-ken-burns") return;
-            onIndexChange((current) =>
-              current === slideIndex ? (current + 1) % frames.length : current,
-            );
-          }}
-        />
-      ))}
-      <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-secondary/70 via-secondary/55 to-secondary/40" />
-      <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-secondary/35 via-transparent to-transparent" />
-    </div>
+      <div className="absolute inset-0 overflow-hidden bg-secondary" aria-hidden="true">
+        <video
+          ref={videoRef}
+          className="h-full w-full object-cover"
+          muted
+          loop
+          playsInline
+          preload="metadata"
+          poster="/media/home-hero-poster.jpg"
+        >
+          <source src="/media/home-hero.webm" type="video/webm" />
+        </video>
+        <div className="pointer-events-none absolute inset-0 bg-secondary/45" />
+      </div>
   );
 }
 
 const HERO_SLIDE_COPY = [
-  { heading: "Build the home you've been imagining" },
-  { heading: "Make your business stand out" },
-  { heading: "Turn your vision into a space you'll love" },
-  { heading: "Create interiors that feel like you" },
-  { heading: "Give your business a better space" },
+  "Build the home you've been imagining",
+  "Make your business stand out",
+  "Turn your vision into a space you'll love",
+  "Create interiors that feel like you",
+  "Give your business a better space",
 ] as const;
 
 const PARTNER_LOGOS = [
@@ -160,8 +144,8 @@ function PartnerLogoMarquee() {
   return (
     <section className="partner-marquee" aria-label="Trusted material and design partners">
       <div className="mx-auto max-w-7xl px-5 pt-6 text-center md:px-8">
-        <h2 className="text-center font-display text-3xl font-bold text-secondary md:text-5xl">
-          Our partners
+        <h2 className="home-section-heading">
+          Our Partners
         </h2>
       </div>
       <div className="partner-marquee-window mt-4">
@@ -232,6 +216,7 @@ function ProcessScrollSection({
   const pinRef = useRef<HTMLDivElement>(null);
   const viewportRef = useRef<HTMLDivElement>(null);
   const trackRef = useRef<HTMLDivElement>(null);
+  const progressRef = useRef<HTMLDivElement>(null);
   const prefersReducedMotion = useReducedMotion();
 
   useEffect(() => {
@@ -252,6 +237,7 @@ function ProcessScrollSection({
         ? Math.min(1, Math.max(0, (window.scrollY - sectionTop) / verticalDistance))
         : 0;
       track.style.transform = `translate3d(${-horizontalDistance * progress}px, 0, 0)`;
+      if (progressRef.current) progressRef.current.style.transform = `scaleX(${0.08 + 0.92 * progress})`;
     };
 
     const measure = () => {
@@ -259,6 +245,7 @@ function ProcessScrollSection({
         section.style.height = `${pin.offsetHeight}px`;
         viewport.style.overflowX = "auto";
         track.style.transform = "none";
+        if (progressRef.current) progressRef.current.style.transform = "scaleX(0)";
         return;
       }
 
@@ -302,8 +289,8 @@ function ProcessScrollSection({
           >
             <div ref={trackRef} className="process-scroll-track">
               <div className="process-scroll-intro">
-                <h2 id="process-title" className="process-scroll-heading font-display font-bold text-secondary">
-                  Our process
+                <h2 id="process-title" className="process-scroll-heading home-section-heading">
+                  Our Process
                 </h2>
                 <p className="process-scroll-subtitle">Six steps, from first visit to handover.</p>
               </div>
@@ -337,8 +324,13 @@ function ProcessScrollSection({
                   );
                 })}
               </ol>
+              <div className="process-scroll-intro process-scroll-outro">
+                <h2 className="process-scroll-heading font-display font-bold text-secondary">See our completed projects</h2>
+                <Button to="/projects">View our projects <ArrowUpRight className="ml-2 size-4" aria-hidden="true" /></Button>
+              </div>
             </div>
           </div>
+          <div className="process-scroll-progress" aria-hidden="true"><div ref={progressRef} /></div>
         </div>
       </div>
     </section>
@@ -347,7 +339,17 @@ function ProcessScrollSection({
 
 export function HomeView({ data }: { data: HomeData }) {
   const { settings, home, services } = data;
-  const [heroSlideIndex, setHeroSlideIndex] = useState(0);
+  const [heroCopyIndex, setHeroCopyIndex] = useState(0);
+  const reduceHeroMotion = useReducedMotion();
+
+  useEffect(() => {
+    if (reduceHeroMotion) return;
+    const timer = window.setInterval(() => {
+      setHeroCopyIndex((index) => (index + 1) % HERO_SLIDE_COPY.length);
+    }, 4500);
+    return () => window.clearInterval(timer);
+  }, [reduceHeroMotion]);
+
   const [activeServiceIndex, setActiveServiceIndex] = useState(0);
   const [hoveredServiceIndex, setHoveredServiceIndex] = useState<number | null>(null);
   const [activeGallery, setActiveGallery] = useState<{
@@ -363,7 +365,6 @@ export function HomeView({ data }: { data: HomeData }) {
   const activeGalleryImages =
     activeGallery?.kind === "projects" ? projectGalleryImages : COMPLETED_SITE_IMAGES;
   const isGalleryOpen = activeGallery !== null;
-  const heroCopy = HERO_SLIDE_COPY[heroSlideIndex] ?? HERO_SLIDE_COPY[0];
 
   useEffect(() => {
     if (!isGalleryOpen) return;
@@ -442,11 +443,11 @@ export function HomeView({ data }: { data: HomeData }) {
       <LeadCaptureModal />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
       <section className="hero-carousel relative overflow-hidden bg-secondary text-background">
-        <HeroMedia slides={data.slides} index={heroSlideIndex} onIndexChange={setHeroSlideIndex} />
+        <HeroMedia />
         <div className="hero-carousel-content relative mx-auto flex w-full items-center justify-center px-5 py-16 md:px-8">
           <div className="w-full text-center">
-            <h1 key={heroSlideIndex} className="hero-slide-copy w-full font-display text-4xl leading-tight text-background md:text-6xl">
-              {heroCopy.heading}
+            <h1 key={heroCopyIndex} className="hero-slide-copy w-full font-display text-4xl leading-tight text-background md:text-6xl">
+              {HERO_SLIDE_COPY[heroCopyIndex]}
             </h1>
             <div className="mt-8 flex flex-wrap justify-center gap-3">
               <Button to={home.primaryCtaHref}>{home.primaryCtaText}</Button>
@@ -460,8 +461,8 @@ export function HomeView({ data }: { data: HomeData }) {
 
       <section className="home-services-section" aria-labelledby="home-services-title">
         <div className="home-services-inner">
-          <h2 id="home-services-title" className="completed-gallery-title text-center">
-            Our services
+          <h2 id="home-services-title" className="completed-gallery-title home-section-heading">
+            Our Services
           </h2>
           {services.length ? (
             <div className="home-service-panels" onPointerLeave={() => setHoveredServiceIndex(null)}>
@@ -523,7 +524,7 @@ export function HomeView({ data }: { data: HomeData }) {
 
       <section className="completed-gallery-section pb-6 md:pb-8" aria-labelledby="our-projects-title">
         <header className="completed-gallery-header">
-          <h2 id="our-projects-title">Our projects</h2>
+          <h2 id="our-projects-title" className="home-section-heading">Our Projects</h2>
         </header>
         <div className="completed-gallery-grid home-our-projects-grid">
           {projectTiles.map(({ project, galleryIndex }) => (
@@ -552,9 +553,9 @@ export function HomeView({ data }: { data: HomeData }) {
         aria-labelledby="completed-projects-title"
       >
         <header className="completed-gallery-header">
-          <h2 id="completed-projects-title">Our Completed Site Pictures</h2>
+          <h2 id="completed-projects-title" className="home-section-heading">Our Completed Site Pictures</h2>
         </header>
-        <div className="completed-gallery-grid">
+        <div className="completed-gallery-grid completed-sites-mosaic">
           {COMPLETED_SITE_IMAGES.map((image, index) => (
             <button
               type="button"
@@ -655,13 +656,9 @@ export function HomeView({ data }: { data: HomeData }) {
         steps={data.steps}
       />
 
-      <section className="home-testimonials-section">
+      <section className="home-testimonials-section" aria-label="Testimonials">
         <header className="testimonials-heading">
-          <p className="testimonials-label">Testimonials</p>
-          <h2 className="testimonials-title">
-            We love what we do, and
-            <span>they love the results.</span>
-          </h2>
+          <h2 className="home-section-heading">What Our Clients Say</h2>
         </header>
         {data.testimonials.length ? (
           <TestimonialRails items={data.testimonials} marquee />
@@ -676,7 +673,7 @@ export function HomeView({ data }: { data: HomeData }) {
       <PartnerLogoMarquee />
 
       <section className="home-faq-section mx-auto max-w-6xl px-5 pt-8 pb-4 md:px-8 md:pt-10 md:pb-4">
-        <h2 className="text-center font-display text-3xl font-bold text-secondary md:text-5xl">Frequently asked questions</h2>
+        <h2 className="home-section-heading">Frequently Asked Questions</h2>
         <Accordion.Root type="single" collapsible className="mx-auto mt-4 w-full divide-y divide-line border-y border-line">
           {data.faqs.map((faq) => (
             <Accordion.Item key={faq.question} value={faq.question}>

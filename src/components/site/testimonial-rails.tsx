@@ -1,4 +1,4 @@
-import { Star } from "lucide-react";
+import { Star, UserRound } from "lucide-react";
 
 type TestimonialItem = {
   authorName: string;
@@ -37,12 +37,12 @@ export function TestimonialRails({
                 ))}
               </span>
               <blockquote>“{item.quote}”</blockquote>
-              <p className="testimonial-author">
-                <span className="testimonial-author-name">{item.authorName}</span>
-                <span className="testimonial-author-detail">
-                  {[item.authorRole, item.location].filter(Boolean).join(" · ")}
-                </span>
-              </p>
+              <div className="testimonial-author">
+                <span className="testimonial-avatar" aria-hidden="true"><UserRound /></span>
+                <div className="testimonial-author-info">
+                  <span className="testimonial-author-name">{item.authorName}</span>
+                </div>
+              </div>
             </li>
           );
         };

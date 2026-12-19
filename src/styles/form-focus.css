@@ -1,0 +1,13 @@
+:root :is(input, textarea, select):focus {
+  box-shadow: none;
+}
+
+:root :is(input, textarea, select):focus-visible {
+  outline: 1px solid #113470;
+  outline-offset: 1px;
+}
+
+.enquire-phone-control:focus-within {
+  outline: 1px solid #113470;
+  outline-offset: 1px;
+}

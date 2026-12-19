@@ -1,0 +1,67 @@
+.home-view h2.home-section-heading {
+  margin: 0;
+  color: var(--secondary);
+  font-family: var(--font-display);
+  font-size: clamp(1.9rem, 3.4vw, 3rem);
+  font-weight: 700;
+  letter-spacing: -0.04em;
+  line-height: 1.12;
+  text-align: center;
+  text-wrap: balance;
+}
+
+.home-view .process-scroll-intro h2.home-section-heading {
+  text-align: left;
+}
+
+.home-view section.completed-gallery-section > .completed-gallery-header {
+  padding: 0 1rem var(--home-heading-gap);
+}
+
+.home-view section.completed-gallery-section,
+.home-view section.completed-gallery-section:has(.home-our-projects-grid),
+.home-view section.completed-gallery-section.home-completed-sites-section {
+  padding-block: var(--home-heading-top) 0;
+}
+
+.home-view .home-completed-sites-section .completed-gallery-header {
+  max-width: 100%;
+  padding-inline: 1rem;
+}
+
+.home-view .home-services-section .home-services-inner {
+  padding-block: var(--home-heading-top) 0;
+}
+
+.home-view .home-services-section .home-service-panels {
+  margin-top: var(--home-heading-gap);
+}
+
+.home-view .partner-marquee > :first-child {
+  padding-top: var(--home-heading-top);
+}
+
+.home-view .partner-marquee .partner-marquee-window {
+  margin-top: var(--home-heading-gap);
+}
+
+.home-view section.home-faq-section {
+  padding-top: var(--home-heading-top);
+}
+
+.home-view .home-faq-section > h2 + div {
+  margin-top: var(--home-heading-gap);
+}
+
+.home-view section.home-testimonials-section {
+  padding-top: var(--home-heading-top);
+}
+
+.home-view .home-testimonials-section > .testimonials-heading {
+  margin-bottom: var(--home-heading-gap);
+}
+.home-view {
+  --home-heading-gap: clamp(1.25rem, 2vw, 2rem);
+  --home-heading-top: clamp(1.75rem, 3vw, 3rem);
+}
+

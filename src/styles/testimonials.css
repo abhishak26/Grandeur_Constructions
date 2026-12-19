@@ -6,7 +6,7 @@
 }
 
 .home-testimonials-section {
-  --testimonial-surface: var(--surface);
+  --testimonial-surface: var(--background);
   overflow: hidden;
   padding-block: clamp(2rem, 3.5vw, 3rem);
   background: var(--testimonial-surface);
@@ -49,7 +49,8 @@
 
 .testimonial-rows {
   display: grid;
-  gap: 1rem;
+  --testimonial-gap: 1rem;
+  gap: var(--testimonial-gap);
 }
 
 .testimonial-rail {
@@ -67,6 +68,11 @@
   content: "";
 }
 
+.home-testimonials-section .testimonial-rail::before,
+.home-testimonials-section .testimonial-rail::after {
+  width: clamp(0.5rem, 2vw, 2rem);
+}
+
 .testimonial-rail::before {
   left: 0;
   background: linear-gradient(90deg, var(--testimonial-surface) 5%, color-mix(in srgb, var(--testimonial-surface) 0%, transparent) 100%);
@@ -82,7 +88,7 @@
   left: 50%;
   display: flex;
   width: max-content;
-  gap: 0.85rem;
+  gap: var(--testimonial-gap);
   margin: 0;
   padding: 0;
   list-style: none;
@@ -99,9 +105,9 @@
 .testimonial-marquee-group {
   display: flex;
   flex: 0 0 auto;
-  gap: 0.85rem;
+  gap: var(--testimonial-gap);
   margin: 0;
-  padding: 0;
+  padding: 0 var(--testimonial-gap) 0 0;
   list-style: none;
 }
 
@@ -132,6 +138,11 @@
   background: #fafafa;
 }
 
+.home-testimonials-section .testimonial-card {
+  background: #f1f3f6;
+  border: 1px solid #e2e6eb;
+}
+
 .testimonial-stars {
   display: flex;
   align-items: center;
@@ -153,13 +164,36 @@
 }
 
 .testimonial-author {
-  display: grid;
-  gap: 0.12rem;
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
   margin: auto 0 0;
   padding-top: 0.85rem;
   color: #8a8a8a;
   font-size: 0.62rem;
   line-height: 1.4;
+}
+
+.testimonial-avatar {
+  display: grid;
+  flex: 0 0 2rem;
+  width: 2rem;
+  height: 2rem;
+  place-items: center;
+  border-radius: 50%;
+  background: #e2e8f0;
+  color: #64748b;
+}
+
+.testimonial-avatar svg {
+  width: 1rem;
+  height: 1rem;
+}
+
+.testimonial-author-info {
+  display: grid;
+  min-width: 0;
+  gap: 0.12rem;
 }
 
 .testimonial-author-name {
@@ -182,15 +216,7 @@
   }
 
   .testimonial-rows {
-    gap: 0.75rem;
-  }
-
-  .testimonial-track {
-    gap: 0.65rem;
-  }
-
-  .testimonial-marquee-group {
-    gap: 0.65rem;
+    --testimonial-gap: 0.75rem;
   }
 
   .testimonial-card {

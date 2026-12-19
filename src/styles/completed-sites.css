@@ -1,0 +1,111 @@
+.home-view .home-completed-sites-section .completed-sites-mosaic {
+  width: min(110rem, calc(100% - 2rem));
+  grid-template-columns: repeat(15, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+
+.home-view .completed-gallery-section .home-our-projects-grid {
+  width: calc(100% - 2.5rem);
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+
+.home-view .home-our-projects-grid > .completed-gallery-tile {
+  grid-column: span 2;
+  aspect-ratio: 16 / 5.5;
+  border-radius: 1.5rem;
+}
+
+.home-view .home-our-projects-grid > .completed-gallery-tile:first-child {
+  grid-column: span 4;
+  grid-row: span 3;
+  aspect-ratio: auto;
+}
+
+@media (min-width: 768px) {
+  .home-view .completed-gallery-section:has(.home-our-projects-grid) {
+    padding-block: 1.25rem;
+    height: auto;
+  }
+
+  .home-view .completed-gallery-section .home-our-projects-grid {
+    height: calc(100dvh - 1rem);
+    min-height: 0;
+    grid-template-rows: repeat(3, minmax(0, 1fr));
+  }
+
+  .home-view .completed-gallery-section .home-our-projects-grid > .completed-gallery-tile {
+    min-height: 0;
+    aspect-ratio: auto;
+  }
+}
+
+#content .home-our-projects-grid > .completed-gallery-tile img {
+  border-radius: inherit;
+}
+
+.completed-sites-mosaic > .completed-gallery-tile {
+  grid-column: span 3;
+  aspect-ratio: 16 / 10;
+  border-radius: 1.5rem;
+}
+
+.completed-sites-mosaic > .completed-gallery-tile:first-child {
+  grid-column: span 10;
+  grid-row: span 2;
+  aspect-ratio: auto;
+}
+
+.completed-sites-mosaic > .completed-gallery-tile:nth-child(2),
+.completed-sites-mosaic > .completed-gallery-tile:nth-child(3) {
+  grid-column: span 5;
+  aspect-ratio: 16 / 9;
+}
+
+#content .completed-sites-mosaic > .completed-gallery-tile img {
+  border-radius: inherit;
+}
+
+@media (max-width: 767px) {
+  .home-view .completed-gallery-section:has(.home-our-projects-grid) {
+    height: auto;
+    display: block;
+    padding-block: 1.5rem;
+  }
+
+  .home-view .completed-gallery-section .home-our-projects-grid {
+    width: calc(100% - 2rem);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: none;
+    grid-auto-rows: auto;
+    gap: 0.625rem;
+  }
+
+  .home-view .completed-gallery-section .home-our-projects-grid > .completed-gallery-tile {
+    grid-column: span 1;
+    grid-row: auto;
+    aspect-ratio: 1 / 1;
+    min-height: 0;
+    border-radius: 1.25rem;
+  }
+
+  .home-view .home-completed-sites-section .completed-sites-mosaic {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.625rem;
+  }
+
+  .completed-sites-mosaic > .completed-gallery-tile,
+  .completed-sites-mosaic > .completed-gallery-tile:nth-child(2),
+  .completed-sites-mosaic > .completed-gallery-tile:nth-child(3) {
+    grid-column: span 1;
+    aspect-ratio: 4 / 3;
+    border-radius: 1.25rem;
+  }
+
+  .completed-sites-mosaic > .completed-gallery-tile:first-child,
+  .completed-sites-mosaic > .completed-gallery-tile:last-child {
+    grid-column: 1 / -1;
+    grid-row: auto;
+    aspect-ratio: 16 / 10;
+  }
+}
