@@ -26,19 +26,14 @@ function pgliteDataPlugin(): Plugin {
     name: "app-builder:pglite-data",
     apply: "build",
     generateBundle() {
-      const dataPath = join(
-        process.cwd(),
-        "node_modules",
-        "@electric-sql",
-        "pglite",
-        "dist",
-        "pglite.data",
-      );
-      this.emitFile({
-        type: "asset",
-        fileName: "_libs/pglite.data",
-        source: readFileSync(dataPath),
-      });
+      const dist = join(process.cwd(), "node_modules", "@electric-sql", "pglite", "dist");
+      for (const file of ["pglite.data", "pglite.wasm", "initdb.wasm"]) {
+        this.emitFile({
+          type: "asset",
+          fileName: `_libs/${file}`,
+          source: readFileSync(join(dist, file)),
+        });
+      }
     },
   };
 }
@@ -193,7 +188,7 @@ export default defineConfig(({ command, isPreview }) => ({
     ...(command === "build" || isPreview
       ? [
           nitro({
-            preset: "vercel",
+            preset: process.env.HOSTINGER_BUILD === "1" ? "node-server" : "vercel",
             // Auto-registers server/middleware/* (the PWA install page +
             // manifest + head-tag middleware). Nitro v3 defaults serverDir to
             // false, so removing this silently unwires /?install=1 on deploys.

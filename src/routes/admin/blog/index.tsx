@@ -27,8 +27,9 @@ function BlogAdmin() {
   }, [category, data, query]);
 
   if (!data.ok) return <p>{data.message}</p>;
+  const posts = data.posts;
 
-  async function toggleFlag(post: (typeof data.posts)[number], flag: "isFeatured" | "isMostRead", value: boolean) {
+  async function toggleFlag(post: (typeof posts)[number], flag: "isFeatured" | "isMostRead", value: boolean) {
     setBusyPost(post.id);
     setMessage(null);
     const result = await updateAdminPostFlags({

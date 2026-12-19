@@ -25,3 +25,16 @@ Add a Google Analytics 4 measurement ID in Settings to load the tag. The map use
 ## Publishing
 
 Ship the app with its database migrations. The schema is applied from `migrations/` when the production database is available.
+
+## Hostinger Node.js Web App
+
+Use Hostinger's **Web App** hosting with a Node.js runtime. This project needs a running server and PostgreSQL; uploading only the frontend build to `public_html` will leave the office desk and forms unavailable.
+
+1. Create a production PostgreSQL database (for example, Neon). Copy its connection string, including the provider's TLS parameters. Hostinger's MySQL databases cannot be used with this app.
+2. In hPanel, choose **Websites → Create site → Web App**. Select your domain and import the Git repository or upload the project ZIP.
+3. Select **Other** if the framework is not detected correctly. Use Node.js 22 or 24, npm, build command `npm run build:hostinger`, and entry file `scripts/hostinger.mjs`. If a start command is offered, use `npm start`. Leave the static output directory empty.
+4. Add `DATABASE_URL` in the hosting environment variables before deploying. Keep it private. The optional image service uses `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, and `CLOUDINARY_API_SECRET` together. Without these, uploads are stored in PostgreSQL.
+5. Deploy. The build and startup apply pending SQL migrations. Back up any existing production database before deploying updates, and review the migration files before applying them.
+6. Open the site and use **Office desk** in the footer to create the administrator. The initial setup is open to the first visitor until an administrator exists, so arrange restricted access during setup where possible. Verify a test enquiry and image upload after signing in.
+
+The Hostinger start script requires `DATABASE_URL` and uses the platform's `PORT` when supplied. The default `npm run build` remains the Vercel target. For Hostinger, always use `npm run build:hostinger`.
