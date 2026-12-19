@@ -18,7 +18,6 @@ import { Route as SiteAboutRouteImport } from './routes/_site/about'
 import { Route as SiteConsultationRouteImport } from './routes/_site/consultation'
 import { Route as SiteContactRouteImport } from './routes/_site/contact'
 import { Route as SitePrivacyRouteImport } from './routes/_site/privacy'
-import { Route as SiteTeamRouteImport } from './routes/_site/team'
 import { Route as SiteTermsRouteImport } from './routes/_site/terms'
 import { Route as SiteTestimonialsRouteImport } from './routes/_site/testimonials'
 import { Route as AdminIndexRouteImport } from './routes/admin/index'
@@ -88,11 +87,6 @@ const SiteContactRoute = SiteContactRouteImport.update({
 const SitePrivacyRoute = SitePrivacyRouteImport.update({
   id: '/privacy',
   path: '/privacy',
-  getParentRoute: () => SiteRouteRoute,
-} as any)
-const SiteTeamRoute = SiteTeamRouteImport.update({
-  id: '/team',
-  path: '/team',
   getParentRoute: () => SiteRouteRoute,
 } as any)
 const SiteTermsRoute = SiteTermsRouteImport.update({
@@ -235,7 +229,6 @@ export interface FileRoutesByFullPath {
   '/consultation': typeof SiteConsultationRoute
   '/contact': typeof SiteContactRoute
   '/privacy': typeof SitePrivacyRoute
-  '/team': typeof SiteTeamRoute
   '/terms': typeof SiteTermsRoute
   '/testimonials': typeof SiteTestimonialsRoute
   '/admin/homepage': typeof AdminHomepageRoute
@@ -270,7 +263,6 @@ export interface FileRoutesByTo {
   '/consultation': typeof SiteConsultationRoute
   '/contact': typeof SiteContactRoute
   '/privacy': typeof SitePrivacyRoute
-  '/team': typeof SiteTeamRoute
   '/terms': typeof SiteTermsRoute
   '/testimonials': typeof SiteTestimonialsRoute
   '/admin/homepage': typeof AdminHomepageRoute
@@ -309,7 +301,6 @@ export interface FileRoutesById {
   '/_site/consultation': typeof SiteConsultationRoute
   '/_site/contact': typeof SiteContactRoute
   '/_site/privacy': typeof SitePrivacyRoute
-  '/_site/team': typeof SiteTeamRoute
   '/_site/terms': typeof SiteTermsRoute
   '/_site/testimonials': typeof SiteTestimonialsRoute
   '/admin/homepage': typeof AdminHomepageRoute
@@ -349,7 +340,6 @@ export interface FileRouteTypes {
     | '/consultation'
     | '/contact'
     | '/privacy'
-    | '/team'
     | '/terms'
     | '/testimonials'
     | '/admin/homepage'
@@ -384,7 +374,6 @@ export interface FileRouteTypes {
     | '/consultation'
     | '/contact'
     | '/privacy'
-    | '/team'
     | '/terms'
     | '/testimonials'
     | '/admin/homepage'
@@ -422,7 +411,6 @@ export interface FileRouteTypes {
     | '/_site/consultation'
     | '/_site/contact'
     | '/_site/privacy'
-    | '/_site/team'
     | '/_site/terms'
     | '/_site/testimonials'
     | '/admin/homepage'
@@ -523,13 +511,6 @@ declare module '@tanstack/react-router' {
       path: '/privacy'
       fullPath: '/privacy'
       preLoaderRoute: typeof SitePrivacyRouteImport
-      parentRoute: typeof SiteRouteRoute
-    }
-    '/_site/team': {
-      id: '/_site/team'
-      path: '/team'
-      fullPath: '/team'
-      preLoaderRoute: typeof SiteTeamRouteImport
       parentRoute: typeof SiteRouteRoute
     }
     '/_site/terms': {
@@ -722,7 +703,6 @@ interface SiteRouteRouteChildren {
   SiteConsultationRoute: typeof SiteConsultationRoute
   SiteContactRoute: typeof SiteContactRoute
   SitePrivacyRoute: typeof SitePrivacyRoute
-  SiteTeamRoute: typeof SiteTeamRoute
   SiteTermsRoute: typeof SiteTermsRoute
   SiteTestimonialsRoute: typeof SiteTestimonialsRoute
   SiteIndexRoute: typeof SiteIndexRoute
@@ -740,7 +720,6 @@ const SiteRouteRouteChildren: SiteRouteRouteChildren = {
   SiteConsultationRoute: SiteConsultationRoute,
   SiteContactRoute: SiteContactRoute,
   SitePrivacyRoute: SitePrivacyRoute,
-  SiteTeamRoute: SiteTeamRoute,
   SiteTermsRoute: SiteTermsRoute,
   SiteTestimonialsRoute: SiteTestimonialsRoute,
   SiteIndexRoute: SiteIndexRoute,

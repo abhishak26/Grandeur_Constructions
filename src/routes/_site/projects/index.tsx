@@ -35,7 +35,7 @@ function ProjectsPage() {
           </p>
         </div>
       </section>
-      <div className="mx-auto max-w-7xl px-5 py-12 md:px-8">
+      <div className="projects-page-content mx-auto max-w-7xl px-5 py-12 md:px-8">
         <ul className="project-showcase-grid">
           {projects.slice(0, visibleCount).map((project) => {
             const image = project.images[0];

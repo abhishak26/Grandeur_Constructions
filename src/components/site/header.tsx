@@ -10,7 +10,6 @@ const LINKS = [
   ["/services", "Services"],
   ["/projects", "Projects"],
   ["/gallery", "Gallery"],
-  ["/team", "Team"],
   ["/blog", "Blog"],
   ["/contact", "Contact"],
 ] as const;

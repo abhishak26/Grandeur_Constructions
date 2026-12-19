@@ -51,11 +51,11 @@ For questions about these terms, contact Grandeur Constructions through the Cont
   return (
     <>
       <header>
-        <div className="w-full max-w-none px-5 pt-6 pb-2 md:px-8 md:pt-8 md:pb-3 lg:px-12">
+        <div className="legal-page-content w-full max-w-none px-5 pt-6 pb-2 md:px-8 md:pt-8 md:pb-3 lg:px-12">
           <h1 className="max-w-3xl font-display text-4xl text-secondary md:text-5xl">Terms and Conditions</h1>
         </div>
       </header>
-      <div className="w-full max-w-none px-5 pt-3 pb-7 md:px-8 md:pt-4 md:pb-9 lg:px-12">
+      <div className="legal-page-content w-full max-w-none px-5 pt-3 pb-7 md:px-8 md:pt-4 md:pb-9 lg:px-12">
         <RichText text={text} className="legal-policy-content" />
       </div>
     </>

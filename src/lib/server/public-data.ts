@@ -247,24 +247,6 @@ export async function loadProject(slug: string) {
   return { ...chrome, project };
 }
 
-export async function loadTeamPage() {
-  const sql = await db();
-  const chrome = await loadChrome();
-  const rows = await sql<Record<string, unknown>>`
-    select name, designation, bio, photo_url from team_members
-    where published = true order by display_order asc, name asc
-  `;
-  return {
-    ...chrome,
-    team: rows.map((row) => ({
-      name: str(row.name),
-      designation: str(row.designation),
-      bio: strOrNull(row.bio),
-      photoUrl: strOrNull(row.photo_url),
-    })),
-  };
-}
-
 export async function loadTestimonialsPage() {
   const sql = await db();
   const chrome = await loadChrome();

@@ -66,7 +66,7 @@ export function Footer({
 
   return (
     <footer className="bg-secondary text-background">
-      <div className="mx-auto grid max-w-7xl gap-x-8 gap-y-6 px-5 py-10 md:grid-cols-12 md:gap-x-10 md:px-8 md:py-12">
+      <div className="site-footer-content mx-auto grid max-w-7xl gap-x-8 gap-y-6 px-5 py-10 md:grid-cols-12 md:gap-x-10 md:px-8 md:py-12">
         <div className="md:col-span-4 lg:col-span-3">
           <img
             src="/media/grandeur-logo.png"
@@ -85,7 +85,6 @@ export function Footer({
               ["/about", "About Us"],
               ["/projects", "Projects"],
               ["/gallery", "Gallery"],
-              ["/team", "Our Team"],
               ["/blog", "Blog"],
               ["/testimonials", "Testimonials"],
               ["/contact", "Contact"],
@@ -154,7 +153,7 @@ export function Footer({
         </div>
       </div>
       <div className="border-t border-background/15">
-        <div className="mx-auto flex max-w-7xl flex-col gap-2 px-5 py-4 text-xs text-background/60 md:flex-row md:items-center md:justify-between md:px-8">
+        <div className="site-footer-content mx-auto flex max-w-7xl flex-col gap-2 px-5 py-4 text-xs text-background/60 md:flex-row md:items-center md:justify-between md:px-8">
           <p>
             © {year} {settings.companyName || COMPANY.name}. All rights reserved.
           </p>

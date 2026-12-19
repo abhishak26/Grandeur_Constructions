@@ -22,8 +22,6 @@ export const getProject = createServerFn({ method: "GET" })
   .validator((slug: string) => slug)
   .handler(async ({ data }) => (await api()).loadProject(data));
 
-export const getTeamPage = createServerFn({ method: "GET" }).handler(async () => (await api()).loadTeamPage());
-
 export const getTestimonialsPage = createServerFn({ method: "GET" }).handler(async () =>
   (await api()).loadTestimonialsPage(),
 );

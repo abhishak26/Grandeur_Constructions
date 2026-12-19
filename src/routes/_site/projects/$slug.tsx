@@ -49,7 +49,7 @@ function ProjectPage() {
   }
 
   return (
-    <article className="mx-auto max-w-7xl px-4 py-6 md:px-6 md:py-8">
+    <article className="project-detail-page mx-auto max-w-7xl px-4 py-6 md:px-6 md:py-8">
       <p className="text-xs font-semibold tracking-widest text-ink-soft uppercase">
         <Link to="/projects">Projects</Link>
       </p>
